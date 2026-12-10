@@ -1,5 +1,12 @@
 # Cambios
 
+## v1.6.0
+- 🏷️ Etiquetas QR: en ⚙️ Ajustes (o en la ficha de cada objeto) eliges qué etiquetar y las imprimes en papel adhesivo. Al escanear el QR con la cámara del móvil se abre su ficha en Stock.
+- 📍 Ubicación: nuevo campo «dónde lo tienes» en lo que tienes; sale en la tarjeta, en la etiqueta y se puede buscar. Botón «✅ Lo he visto en casa» en todo (en los UDM pasa a «confirmado físicamente»).
+- 💶 LEGO · lista de deseos: al pasar el PDF de tu lista de lego.com se actualizan los precios y se guarda el historial. Marca ⬇ bajadas, ⬆ subidas, ⏳ próxima retirada y si está fuera de stock o descatalogado.
+- 📄 Dragon Ball · Desde PDF: lee pedidos de Miravia, Zenmarket, FromJapan, Mercari… Si eliges un UDM de tu lista se marca «lo tengo · confirmado por pedido».
+- 💱 Precios en otra moneda: escribe 4600 ¥, 30 $ o 25 £ y se pasa a € con el cambio del BCE del día de la compra (el original queda guardado).
+
 ## v1.5.4
 - Cromos: «🗂️ Colecciones» y «🔁 Repetidos» con el mismo estilo de botones que LEGO y Dragon Ball.
 

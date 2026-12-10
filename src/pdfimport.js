@@ -56,7 +56,7 @@
   }
   const STORES = [[/amazon\./i, 'Amazon'], [/elcorteingles|el corte ingl[eé]s/i, 'El Corte Inglés'], [/miravia/i, 'Miravia'], [/wallapop/i, 'Wallapop'],
     [/lego\.com|lego® shop|lego shop|lego system a\/s/i, 'LEGO.com'], [/toys ?r ?us|toysrus/i, 'Toys"R"Us'], [/carrefour/i, 'Carrefour'], [/fnac/i, 'Fnac'],
-    [/mediamarkt|media markt/i, 'MediaMarkt'], [/aliexpress/i, 'AliExpress'], [/game\.es|\bgame stores?\b/i, 'GAME'], [/juguettos/i, 'Juguettos'], [/pccomponentes/i, 'PcComponentes']];
+    [/mediamarkt|media markt/i, 'MediaMarkt'], [/aliexpress/i, 'AliExpress'], [/game\.es|\bgame stores?\b/i, 'GAME'], [/juguettos/i, 'Juguettos'], [/pccomponentes/i, 'PcComponentes'], [/zenmarket/i, 'Zenmarket'], [/fromjapan|from japan/i, 'FromJapan'], [/buyee/i, 'Buyee'], [/mercari/i, 'Mercari'], [/suruga-?ya/i, 'Suruga-ya'], [/ebay\./i, 'eBay'], [/vinted/i, 'Vinted']];
   const PRICE = /(\d{1,3}(?:\.\d{3})*,\d{2})\s*€?/;
   const ORDER = /(?:pedido|order|factura)\s*(?:n[ºo°.]*|number|#)?\s*:?\s*([A-Z]{0,3}\d[\d-]{5,})/i;
 
@@ -118,7 +118,38 @@
         found.set(n, { num: n, name, theme, price, date: d });
       }
     });
-    return { items: [...found.values()], store, order, date: main ? main.d : '', lines: lines.length };
+    return { items: [...found.values()], store, order, date: main ? main.d : "", lines: lines.length, raw: lines, labeled: labeled.map(x => x.d) };
   }
-  window.StockPDF = { parse };
+  // Filas genéricas «producto + precio» (Miravia, Zenmarket, FromJapan, Mercari, Amazon…): sirve para figuras y UDM
+  const MONEY = /(?:(¥|円|JPY|US\$|\$|£|€)\s*(\d[\d.,]*)|(\d[\d.,]*)\s*(€|¥|円|yenes|yen|JPY|EUR|USD|\$|£))/i;
+  const STOP = /^pedido\b|^order\b|entregado|ver detalles|detalles del pedido|tu pedido|ayuda con|^total|subtotal|comprar de nue|valorar|devolver|https?:|www\.|p[aá]gina \d|env[ií]o|gastos|impuesto|iva\b|comisi[oó]n|tarifa|cup[oó]n|descuento|m[eé]todo de pago|direcci[oó]n|^\d+\/\d+$|^pedidos?$|^\d{1,2}\/\d{1,2}\/\d{2,4}/i;
+  function rows(lines, date) {
+    const L = lines.map(l => l.split(' ¦ ').pop().trim());
+    const out = [];
+    L.forEach((l, i) => {
+      const m = MONEY.exec(l); if (!m) return;
+      const rest = l.replace(m[0], '').replace(/\bx\s*\d+\b/i, '').replace(/[()·:\-–]/g, ' ').trim();
+      if (STOP.test(l) || rest.length > 40) return;   // la línea debe ser «solo el precio» (o casi)
+      const title = []; let tail = rest && /[a-z]{3}/i.test(rest) && !/^(precio|price|importe)$/i.test(rest) ? rest : '';
+      for (let j = i - 1; j >= 0 && title.length < 4; j--) {
+        const t = L[j]; if (!t || STOP.test(t) || MONEY.test(t)) break;
+        if (/^[\wÁÉÍÓÚáéíóúñ ]+:[^:]+(,\s*[\wÁÉÍÓÚáéíóú ]+:.+)?$/.test(t) && t.length < 50) continue;   // «Color:Negro, Tamaño:Medium»
+        title.unshift(t);
+      }
+      if (title.length > 1 && title[0].split(' ').length <= 2 && !/\d/.test(title[0])) title.shift();   // nombre de la tienda
+      let name = (title.join(' ') || tail).replace(/\s+/g, ' ').replace(/\s*[–-]\s*$/, '').trim();
+      if (!name || name.length < 4) return;
+      const cur = m[1] || m[4], amt = m[2] || m[3], qty = (/\bx\s*(\d+)\b/i.exec(l) || [])[1] || '1';
+      // «Total(1 Artículo): 25,46€» justo después = lo que se pagó de verdad (con descuentos)
+      let paid = null; for (let k = i + 1; k <= i + 2 && k < L.length; k++) { const t = /total\s*\(\s*1\s/i.test(L[k]) && MONEY.exec(L[k]); if (t) { paid = t; break; } }
+      const pm = paid || m;
+      out.push({ name, price: `${pm[2] || pm[3]} ${pm[1] || pm[4]}`.trim(), listed: paid ? `${amt} ${cur}` : '', qty, date: date || '' });
+    });
+    return out;
+  }
+  async function parseRows(file) {
+    const r = await parse(file);
+    return { ...r, rows: rows(r.raw, r.date) };
+  }
+  window.StockPDF = { parse, parseRows, rows };
 })();
