@@ -1,5 +1,9 @@
 # Cambios
 
+## v1.1.0
+- LEGO separado en «🧱 Sets» y «🙂 Minifiguras», cada uno con sus «Los que tengo» y «Los que quiero» y sus totales.
+- Al añadir algo de LEGO eliges si es un set o una minifigura.
+
 ## v1.0.3
 - Nueva marca «🎁 Me vino de regalo»: el set o la figura sale como «Regalo · 0,00 €» y no suma en lo gastado.
 
