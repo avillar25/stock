@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stock</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111318">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#111318;--s1:#191c23;--s2:#222630;--s3:#2c313d;--line:#303644;--tx:#eceef2;--mut:#9aa1ad;--acc:#e5a00d;--acc2:#ffc23d;--ok:#3ecf74;--bad:#ff6b5e;--blue:#4c8dff;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+img{display:block}
+.top{position:sticky;top:0;z-index:50;background:rgba(17,19,24,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:10px;max-width:1200px;margin:0 auto;padding:10px 14px 0}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.brand img{width:28px;height:28px;border-radius:7px}
+.sp{flex:1}
+.icobtn{background:var(--s2);border:1px solid var(--line);border-radius:10px;width:38px;height:38px;display:grid;place-items:center;font-size:18px}
+.sync{width:10px;height:10px;border-radius:50%;background:var(--ok);display:inline-block}
+.sync.busy{background:var(--acc);animation:pulse 1s infinite}.sync.err{background:var(--bad)}.sync.off{background:#777}
+@keyframes pulse{50%{opacity:.35}}
+.tabs{display:flex;gap:4px;max-width:1200px;margin:0 auto;padding:8px 10px 0;overflow-x:auto;scrollbar-width:none}
+.tab{display:flex;align-items:center;gap:8px;background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px 10px;color:var(--mut);font-weight:600;white-space:nowrap}
+.tab img{width:24px;height:24px;object-fit:contain;border-radius:5px}
+.tab .n{font-size:12px;background:var(--s2);border-radius:20px;padding:1px 8px;color:var(--mut)}
+.tab.on{color:var(--tx);border-color:var(--acc)}
+@media(max-width:600px){.tabs{padding:4px 4px 0;gap:0}.tab{flex:1;flex-direction:column;gap:2px;padding:6px 2px 7px;font-size:12.5px}.tab .lf{display:none}.tab img{width:26px;height:26px}.tab .n{position:absolute;margin:0 0 0 34px;font-size:10px;padding:0 6px}.tab{position:relative}}
+main{max-width:1200px;margin:0 auto;padding:14px 14px calc(90px + env(safe-area-inset-bottom))}
+.seg{display:inline-flex;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{background:none;border:0;border-radius:9px;padding:8px 16px;color:var(--mut);font-weight:600}
+.seg button.on{background:var(--s3);color:var(--tx)}
+.seg button .c{opacity:.7;font-weight:500;margin-left:4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.in{background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+.in:focus{outline:2px solid var(--acc);border-color:transparent}
+.search{flex:1 1 200px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.stat{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:90px}
+.stat b{display:block;font-size:18px}
+.stat span{font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.item{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-align:left;padding:0;display:flex;flex-direction:column;transition:transform .12s,border-color .12s}
+.item:hover{border-color:#4a5263;transform:translateY(-2px)}
+.ph{aspect-ratio:1/1;background:#fff;display:grid;place-items:center;position:relative;overflow:hidden}
+.ph.dark{background:linear-gradient(160deg,#2a2f3b,#181b22)}
+.ph img{width:100%;height:100%;object-fit:contain}
+.ph .ph0{width:46%;opacity:.55}
+.ph .qty{position:absolute;top:8px;right:8px;background:var(--acc);color:#1b1300;font-weight:800;border-radius:20px;padding:1px 8px;font-size:12px}
+.item .tx{padding:9px 11px 11px;display:flex;flex-direction:column;gap:2px;flex:1}
+.item .nm{font-weight:650;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item .mt{font-size:12px;color:var(--mut)}
+.item .pr{margin-top:auto;padding-top:4px;font-weight:700;color:var(--acc2)}
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--mut)}
+.empty b{color:var(--tx);display:block;margin-bottom:6px;font-size:16px}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;background:var(--acc);color:#1b1300;border:0;border-radius:16px;padding:14px 18px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:650;background:var(--s3)}
+.btn.pri{background:var(--acc);color:#1b1300}
+.btn.ghost{background:none;border:1px solid var(--line)}
+.btn.red{background:#3a1f1f;color:#ffb3ab}
+.btn.sm{padding:6px 10px;font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:6px 12px;color:var(--mut);font-weight:600;font-size:13px}
+.chip.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+/* Pósters de colecciones */
+.posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.poster{background:none;border:0;padding:0;text-align:left;color:inherit}
+.pimg{container-type:inline-size;aspect-ratio:2/3;border-radius:10px;overflow:hidden;position:relative;box-shadow:0 6px 18px rgba(0,0,0,.45);transition:transform .15s,box-shadow .15s}
+.poster:hover .pimg{transform:translateY(-3px) scale(1.015);box-shadow:0 0 0 3px var(--acc),0 10px 26px rgba(0,0,0,.5)}
+.pimg img{width:100%;height:100%;object-fit:cover}
+.gen{position:absolute;inset:0;display:flex;flex-direction:column;padding:12px;overflow:hidden}
+.gen::before{content:"";position:absolute;inset:-40%;background:repeating-linear-gradient(-35deg,rgba(255,255,255,.07) 0 14px,transparent 14px 34px)}
+.gen .pub{position:relative;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.gen .ttl{position:relative;font-weight:900;font-size:13.5cqw;line-height:1.05;margin-top:8px;text-transform:uppercase;letter-spacing:-.01em;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.gen .yr{position:relative;margin-top:auto;font-weight:900;font-size:22cqw;line-height:1;letter-spacing:-.03em}
+.gen .kind{position:absolute;right:8%;top:6%;width:19cqw;height:19cqw}
+.gen .pub{font-size:7.5cqw!important}
+.pbar{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(0,0,0,.45)}
+.pbar i{display:block;height:100%;background:var(--acc)}
+.pdone{position:absolute;top:8px;left:8px;background:var(--ok);color:#06210f;font-weight:800;font-size:11px;border-radius:20px;padding:2px 8px}
+.pname{margin-top:8px;font-weight:650;line-height:1.2}
+.psub{font-size:12px;color:var(--mut)}
+.addposter{aspect-ratio:2/3;border:2px dashed var(--line);border-radius:10px;display:grid;place-items:center;color:var(--mut);font-weight:650;text-align:center;padding:10px}
+/* Colección abierta */
+.hero{display:flex;gap:18px;align-items:flex-end;margin:4px 0 16px}
+.hero .pimg{width:120px;flex:none}
+.hero h2{margin:0 0 4px;font-size:24px;line-height:1.1}
+.back{background:none;border:0;color:var(--mut);padding:4px 0;margin-bottom:8px;font-weight:600}
+.prog{height:8px;background:var(--s2);border-radius:8px;overflow:hidden;margin:8px 0}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
+.cgrid.wide{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.ct{position:relative;display:flex;gap:9px;align-items:center;background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:7px 9px;text-align:left;min-height:52px}
+.ct .no{flex:none;min-width:38px;height:38px;border-radius:8px;background:var(--s2);display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--mut)}
+.ct .cn{min-width:0;flex:1}
+.ct .cn b{display:block;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct .cn span{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct.own{border-color:rgba(62,207,116,.55);background:linear-gradient(90deg,rgba(62,207,116,.13),var(--s1) 70%)}
+.ct.own .no{background:var(--ok);color:#05200f}
+.ct .ty{display:inline-block;font-size:10px;font-weight:800;border-radius:4px;padding:0 5px;margin-left:4px;background:var(--s3);color:var(--tx);vertical-align:1px}
+.ct .rp{flex:none;display:flex;align-items:center;gap:2px}
+.ct .rp button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--s2);font-weight:800;line-height:1;padding:0}
+.ct .rp em{font-style:normal;font-weight:800;color:var(--acc2);font-size:12px;min-width:22px;text-align:center}
+.ghd{grid-column:1/-1;margin:12px 0 2px;font-weight:750;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between}
+.quick{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:10px}
+.quick .in{flex:1 1 180px}
+/* Modales */
+.ov{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:700px){.ov{align-items:center}}
+.md{background:var(--s1);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.md{border-radius:18px}}
+.md h3{margin:0 0 12px;font-size:19px}
+.frm{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.frm label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mut)}
+.frm label.w{grid-column:1/-1}
+.frm .in{color:var(--tx);font-size:15px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
+.acts .l{margin-right:auto}
+.det{display:flex;gap:14px;flex-wrap:wrap}
+.det .ph{width:170px;border-radius:12px;flex:none}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;align-content:start;flex:1;min-width:200px}
+.kv span{color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#f2f2f2;color:#111;padding:10px 16px;border-radius:12px;font-weight:600;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:90vw}
+.muted{color:var(--mut)}
+.small{font-size:12.5px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+a{color:var(--acc2)}
+/* Pantalla de acceso */
+#login{position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.lbox{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
+.lhead{display:flex;align-items:center;gap:10px}.lhead img{width:44px;height:44px;border-radius:11px}.lhead h1{margin:0;font-size:32px}
+.lbox p{margin:0;color:var(--mut)}
+.lbox label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}
+.lbox input{font-size:16px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--s1)}
+.lbox .hint{font-size:12px}
+.lrow{display:flex;justify-content:space-between;flex-wrap:wrap}
+.lnk{background:none;border:0;color:var(--acc2);padding:4px}
+.lmsg{min-height:20px;color:var(--bad);font-size:14px}.lmsg.ok{color:var(--ok)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand"><img src="icon-192.png" alt="">Stock</div>
+    <span class="sp"></span>
+    <span id="syncDot" class="sync off" title=""></span>
+    <button class="icobtn" id="btnSettings" title="Ajustes">⚙️</button>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main id="view"></main>
+<button class="fab" id="fab" hidden>＋ Añadir</button>
+
+<script src="version.js"></script>
+<script src="firebase-config.js"></script>
+<script src="store.js"></script>
+<script>
+'use strict';
+/* =================== Utilidades =================== */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const eur = n => (n == null || n === '' || isNaN(n)) ? '' : Number(n).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+const num = v => { if (v == null || v === '') return null; const n = parseFloat(String(v).replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isNaN(n) ? null : n; };
+const today = () => new Date().toISOString().slice(0, 10);
+const fdate = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const natcmp = (a, b) => String(a).localeCompare(String(b), 'es', { numeric: true });
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+window.StockToast = toast;
+function modal(html, bind) {
+  const ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = `<div class="md">${html}</div>`;
+  document.body.appendChild(ov);
+  const close = () => { ov.remove(); document.removeEventListener('keydown', key); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', key);
+  ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
+  bind && bind(ov.querySelector('.md'), close);
+  return close;
+}
+function confirmBox(text, ok = 'Sí', cls = 'pri') {
+  return new Promise(res => modal(`<p style="margin:0 0 6px;font-size:16px">${text}</p><div class="acts"><button class="btn ghost" data-n>Cancelar</button><button class="btn ${cls}" data-y>${esc(ok)}</button></div>`,
+    (m, close) => { m.querySelector('[data-n]').onclick = () => { close(); res(false); }; m.querySelector('[data-y]').onclick = () => { close(); res(true); }; }));
+}
+// Foto → JPEG reducido (para guardar en tu cuenta)
+function shrink(file, max = 720, q = .8) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => { const im = new Image(); im.onload = () => {
+      const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      res(c.toDataURL('image/jpeg', q)); }; im.onerror = rej; im.src = r.result; };
+    r.onerror = rej; r.readAsDataURL(file);
+  });
+}
+function pickFile(accept) { return new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.onchange = () => res(i.files[0] || null); i.click(); }); }
+
+/* =================== Secciones =================== */
+const SECTIONS = {
+  lego: {
+    label: 'LEGO', icon: 'icons/lego.svg', unit: ['set', 'sets'],
+    fields: [
+      ['num', 'Nº de set', 'text', ''], ['name', 'Nombre', 'text', 'w'], ['theme', 'Tema', 'text', ''], ['pieces', 'Piezas', 'number', ''],
+      ['price', 'Precio (€)', 'text', ''], ['qty', 'Unidades', 'number', '', 'have'], ['date', 'Fecha de compra', 'date', '', 'have'],
+      ['store', 'Tienda', 'text', '', 'have'], ['order', 'Nº de pedido / factura', 'text', 'w', 'have'],
+      ['url', 'Enlace (lego.com…)', 'url', 'w'], ['img', 'Foto (URL)', 'url', 'w'], ['notes', 'Notas', 'textarea', 'w'],
+    ],
+    title: it => it.name || (it.num ? 'Set ' + it.num : 'Sin nombre'),
+    meta: it => [it.num && '#' + it.num, it.theme, it.pieces && (Number(it.pieces).toLocaleString('es-ES') + ' pzs')].filter(Boolean).join(' · '),
+    autoImg: it => it.num ? `https://images.brickset.com/sets/images/${String(it.num).trim()}${String(it.num).includes('-') ? '' : '-1'}.jpg` : '',
+  },
+  dbz: {
+    label: 'Dragon Ball', icon: 'icons/dbz.svg', unit: ['figura', 'figuras'],
+    fields: [
+      ['name', 'Figura / personaje', 'text', 'w'], ['line', 'Línea / serie', 'text', '', null, 'S.H.Figuarts, Ichiban Kuji…'], ['brand', 'Marca', 'text', '', null, 'Bandai, Banpresto…'],
+      ['size', 'Altura (cm)', 'text', ''], ['price', 'Precio (€)', 'text', ''], ['qty', 'Unidades', 'number', '', 'have'],
+      ['date', 'Fecha de compra', 'date', '', 'have'], ['store', 'Tienda', 'text', '', 'have'], ['order', 'Nº de pedido / factura', 'text', '', 'have'],
+      ['url', 'Enlace', 'url', 'w'], ['img', 'Foto (URL)', 'url', 'w'], ['notes', 'Notas', 'textarea', 'w'],
+    ],
+    title: it => it.name || 'Sin nombre',
+    meta: it => [it.line, it.brand, it.size && it.size + ' cm'].filter(Boolean).join(' · '),
+    autoImg: () => '',
+  },
+};
+const KIND = {
+  futbol: { label: 'Fútbol', svg: '<svg viewBox="0 0 32 32" class="kind"><circle cx="16" cy="16" r="15" fill="#fff"/><path d="M16 9l5 3.6-1.9 5.9h-6.2L11 12.6z" fill="#111"/><path d="M16 1v8M21 12.6l7.4-3M19.1 18.5l4.6 6.4M12.9 18.5l-4.6 6.4M11 12.6l-7.4-3" stroke="#111" stroke-width="1.6"/></svg>' },
+  pokemon: { label: 'Pokémon', svg: '<svg viewBox="0 0 32 32" class="kind"><circle cx="16" cy="16" r="15" fill="#fff" stroke="#111" stroke-width="2"/><path d="M1 16a15 15 0 0 1 30 0z" fill="#e3350d" stroke="#111" stroke-width="2"/><circle cx="16" cy="16" r="5" fill="#fff" stroke="#111" stroke-width="2.5"/></svg>' },
+  otra: { label: 'Otras', svg: '' },
+};
+
+/* =================== Estado =================== */
+const ui = { tab: localStorage.getItem('stock-tab') || 'lego', sub: { lego: 'have', dbz: 'have' }, q: { lego: '', dbz: '' }, sort: { lego: 'recent', dbz: 'recent' },
+  cview: 'cols', kind: 'all', col: null, cf: 'all', cg: 'team', cq: '', rq: '' };
+let COLS_BASE = [];
+const colsAll = () => {
+  const custom = Object.entries(Store.get('cols')).map(([id, c]) => ({ ...c, id, custom: true }));
+  const hidden = Store.get('colhide');
+  return [...COLS_BASE, ...custom].filter(c => !hidden[c.id]);
+};
+const marks = id => Store.get('cards-' + id);
+function colStats(c) {
+  const m = marks(c.id); let have = 0, rep = 0;
+  for (const card of c.cards) { const n = m[card[0]] || 0; if (n > 0) { have++; rep += n - 1; } }
+  return { total: c.cards.length, have, miss: c.cards.length - have, rep, pct: c.cards.length ? Math.round(have * 1000 / c.cards.length) / 10 : 0 };
+}
+const items = (sec, st) => Object.entries(Store.get(sec)).map(([id, it]) => ({ ...it, id })).filter(it => !st || it.status === st);
+function imgOf(sec, it) {
+  const up = Store.val('img-' + it.id, 'd');
+  return up || it.img || SECTIONS[sec].autoImg(it) || '';
+}
+
+/* =================== Pestañas =================== */
+function renderTabs() {
+  const counts = {
+    lego: items('lego', 'have').reduce((a, b) => a + (Number(b.qty) || 1), 0),
+    dbz: items('dbz', 'have').reduce((a, b) => a + (Number(b.qty) || 1), 0),
+    cromos: colsAll().length,
+  };
+  const T = [['lego', 'LEGO', 'icons/lego.svg'], ['dbz', '<span class="lf">Figuras </span>Dragon Ball', 'icons/dbz.svg'], ['cromos', 'Cromos', 'icons/cromos.svg']];
+  $('#tabs').innerHTML = T.map(([k, l, ic]) => `<button class="tab ${ui.tab === k ? 'on' : ''}" data-t="${k}"><img src="${ic}" alt="">${l}<span class="n">${counts[k]}</span></button>`).join('');
+}
+$('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; ui.tab = b.dataset.t; ui.col = null; localStorage.setItem('stock-tab', ui.tab); render(); scrollTo(0, 0); };
+
+function render() {
+  renderTabs();
+  const fab = $('#fab');
+  if (ui.tab === 'cromos') { fab.hidden = true; renderCromos(); }
+  else { fab.hidden = false; fab.textContent = ui.sub[ui.tab] === 'want' ? '＋ Añadir a la lista de deseos' : '＋ Añadir'; renderItems(ui.tab); }
+}
+
+/* =================== LEGO y Dragon Ball =================== */
+function renderItems(sec) {
+  const S = SECTIONS[sec], st = ui.sub[sec];
+  const all = items(sec), have = all.filter(i => i.status === 'have'), want = all.filter(i => i.status === 'want');
+  let list = st === 'have' ? have : want;
+  const q = norm(ui.q[sec]);
+  if (q) list = list.filter(it => norm([it.name, it.num, it.theme, it.line, it.brand, it.store, it.notes].join(' ')).includes(q));
+  const so = ui.sort[sec];
+  list.sort((a, b) => so === 'name' ? natcmp(S.title(a), S.title(b))
+    : so === 'price' ? (num(b.price) || 0) - (num(a.price) || 0)
+    : so === 'num' ? natcmp(a.num || '', b.num || '')
+    : so === 'date' ? String(b.date || '').localeCompare(String(a.date || ''))
+    : (b.added || 0) - (a.added || 0));
+  const units = l => l.reduce((a, b) => a + (st === 'have' ? (Number(b.qty) || 1) : 1), 0);
+  const money = l => l.reduce((a, b) => a + (num(b.price) || 0) * (st === 'have' ? (Number(b.qty) || 1) : 1), 0);
+  const pcs = l => l.reduce((a, b) => a + (Number(b.pieces) || 0) * (st === 'have' ? (Number(b.qty) || 1) : 1), 0);
+  const base = st === 'have' ? have : want;
+  const stats = [
+    [units(base), st === 'have' ? (units(base) === 1 ? S.unit[0] : S.unit[1]) : 'en la lista'],
+    [eur(money(base)) || '0 €', st === 'have' ? 'gastado' : 'para completarla'],
+  ];
+  if (sec === 'lego' && pcs(base)) stats.push([pcs(base).toLocaleString('es-ES'), 'piezas']);
+  $('#view').innerHTML = `
+    <div class="row" style="justify-content:space-between">
+      <div class="seg"><button data-s="have" class="${st === 'have' ? 'on' : ''}">Los que tengo<span class="c">${have.length}</span></button><button data-s="want" class="${st === 'want' ? 'on' : ''}">Los que quiero<span class="c">${want.length}</span></button></div>
+    </div>
+    <div class="tools">
+      <input class="in search" id="q" placeholder="Buscar ${esc(S.label === 'LEGO' ? 'sets' : 'figuras')}…" value="${esc(ui.q[sec])}">
+      <select class="in" id="sort">
+        ${[['recent', 'Recientes'], ['name', 'Nombre'], ['price', 'Precio'], ...(sec === 'lego' ? [['num', 'Nº de set']] : []), ...(st === 'have' ? [['date', 'Fecha de compra']] : [])].map(([v, l]) => `<option value="${v}" ${so === v ? 'selected' : ''}>${l}</option>`).join('')}
+      </select>
+    </div>
+    <div class="stats">${stats.map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
+    ${list.length ? `<div class="grid">${list.map(it => itemCard(sec, it)).join('')}</div>`
+      : `<div class="empty"><b>${q ? 'Nada coincide con la búsqueda' : st === 'have' ? 'Aún no hay nada aquí' : 'Tu lista de deseos está vacía'}</b>${q ? '' : st === 'have'
+        ? 'Pásame las facturas o pedidos y te preparo la importación, o añádelos con el botón ＋.'
+        : 'Pásame una captura de tu lista de deseos y la cargo, o añádelos con el botón ＋.'}</div>`}`;
+  $('#view').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { ui.sub[sec] = b.dataset.s; render(); });
+  const qi = $('#q'); qi.oninput = () => { ui.q[sec] = qi.value; const p = qi.selectionStart; renderItems(sec); const n = $('#q'); n.focus(); n.setSelectionRange(p, p); };
+  $('#sort').onchange = e => { ui.sort[sec] = e.target.value; renderItems(sec); };
+  $('#view').querySelectorAll('[data-id]').forEach(b => b.onclick = () => openItem(sec, b.dataset.id));
+}
+function phFail(im, icon) { const p = im.parentNode; if (!p) return; p.classList.add('dark'); im.replaceWith(Object.assign(document.createElement('img'), { src: icon, className: 'ph0' })); }
+function itemCard(sec, it) {
+  const S = SECTIONS[sec], src = imgOf(sec, it), q = Number(it.qty) || 1;
+  return `<button class="item" data-id="${esc(it.id)}">
+    <div class="ph ${src ? '' : 'dark'}">${src ? `<img loading="lazy" src="${esc(src)}" alt="" onerror="phFail(this,'${S.icon}')">` : `<img class="ph0" src="${S.icon}" alt="">`}
+      ${it.status === 'have' && q > 1 ? `<span class="qty">×${q}</span>` : ''}</div>
+    <div class="tx"><div class="nm">${esc(S.title(it))}</div><div class="mt">${esc(S.meta(it))}</div>
+      <div class="pr">${esc(eur(num(it.price)))}</div></div></button>`;
+}
+function openItem(sec, id) {
+  const S = SECTIONS[sec], it = { ...Store.val(sec, id), id };
+  const src = imgOf(sec, it);
+  const rows = S.fields.filter(f => f[0] !== 'img' && f[0] !== 'name' && it[f[0]]).map(([k, l]) => {
+    let v = it[k];
+    if (k === 'price') v = eur(num(v)); else if (k === 'date') v = fdate(v); else if (k === 'url') v = `<a href="${esc(v)}" target="_blank" rel="noopener">Abrir enlace</a>`; else v = esc(v);
+    return `<span>${esc(l.replace(/ \(.+\)/, ''))}</span><div>${v}</div>`;
+  }).join('');
+  modal(`<h3>${esc(S.title(it))}</h3>
+    <div class="det"><div class="ph ${src ? '' : 'dark'}">${src ? `<img src="${esc(src)}" alt="" onerror="phFail(this,'${S.icon}')">` : `<img class="ph0" src="${S.icon}" alt="">`}</div>
+    <div class="kv">${rows || '<span>Sin más datos</span><div></div>'}<span>Estado</span><div>${it.status === 'have' ? 'Lo tengo' : 'Lo quiero'}</div></div></div>
+    <div class="acts"><button class="btn red l" data-a="del">Borrar</button>
+      ${it.status === 'want' ? '<button class="btn pri" data-a="got">✓ Ya lo tengo</button>' : '<button class="btn ghost" data-a="towant">Pasar a deseos</button>'}
+      <button class="btn" data-a="edit">Editar</button></div>`,
+  (m, close) => m.querySelector('.acts').onclick = async e => {
+    const a = e.target.closest('[data-a]'); if (!a) return;
+    if (a.dataset.a === 'edit') { close(); editItem(sec, id); }
+    if (a.dataset.a === 'del') { if (await confirmBox(`¿Borrar «${esc(S.title(it))}»?`, 'Borrar', 'red')) { Store.set(sec, id, null); Store.setMany('img-' + id, { d: null }); close(); toast('Borrado'); } }
+    if (a.dataset.a === 'got') { close(); editItem(sec, id, { status: 'have', date: today(), qty: 1 }); }
+    if (a.dataset.a === 'towant') { Store.set(sec, id, { ...Store.val(sec, id), status: 'want' }); close(); toast('Movido a la lista de deseos'); }
+  });
+}
+function editItem(sec, id, preset) {
+  const S = SECTIONS[sec], isNew = !id;
+  const it = { status: ui.sub[sec], qty: 1, ...(id ? Store.val(sec, id) : {}), ...(preset || {}) };
+  if (isNew && it.status === 'have' && !it.date) it.date = today();
+  let photo = id ? Store.val('img-' + id, 'd') : null, photoChanged = false;
+  const fieldsHtml = st => S.fields.filter(f => !f[4] || f[4] === st).map(([k, l, type, cls, , ph]) =>
+    `<label class="${cls}">${esc(l)}${type === 'textarea' ? `<textarea class="in" rows="2" name="${k}">${esc(it[k] || '')}</textarea>`
+      : `<input class="in" name="${k}" type="${type === 'number' ? 'text' : type}" ${type === 'number' ? 'inputmode="numeric"' : ''} ${k === 'price' ? 'inputmode="decimal"' : ''} placeholder="${esc(ph || '')}" value="${esc(it[k] || '')}">`}</label>`).join('');
+  modal(`<h3>${isNew ? 'Añadir' : 'Editar'} · ${esc(S.label)}</h3>
+    <div class="seg" style="margin-bottom:12px"><button type="button" data-st="have" class="${it.status === 'have' ? 'on' : ''}">Lo tengo</button><button type="button" data-st="want" class="${it.status === 'want' ? 'on' : ''}">Lo quiero</button></div>
+    <form class="frm" id="f">${fieldsHtml(it.status)}</form>
+    <div class="row" style="margin-top:12px"><div class="ph ${photo ? '' : 'dark'}" id="pv" style="width:84px;border-radius:10px;flex:none">${photo ? `<img src="${photo}">` : `<img class="ph0" src="${S.icon}">`}</div>
+      <button class="btn sm" type="button" id="up">📷 Subir foto</button>${photo ? '<button class="btn sm ghost" type="button" id="rm">Quitar foto</button>' : ''}
+      ${sec === 'lego' ? '<span class="muted small">Con el nº de set la foto sale sola.</span>' : ''}</div>
+    <div class="acts"><button class="btn ghost" data-a="x">Cancelar</button><button class="btn pri" data-a="ok">Guardar</button></div>`,
+  (m, close) => {
+    const read = () => { const o = {}; new FormData(m.querySelector('#f')).forEach((v, k) => { v = String(v).trim(); if (v) o[k] = v; }); return o; };
+    m.querySelectorAll('[data-st]').forEach(b => b.onclick = () => {
+      Object.assign(it, read()); it.status = b.dataset.st;
+      if (it.status === 'have' && !it.date) it.date = today();
+      m.querySelectorAll('[data-st]').forEach(x => x.classList.toggle('on', x === b));
+      m.querySelector('#f').innerHTML = fieldsHtml(it.status);
+    });
+    m.querySelector('#up').onclick = async () => { const f = await pickFile('image/*'); if (!f) return; photo = await shrink(f); photoChanged = true; m.querySelector('#pv').className = 'ph'; m.querySelector('#pv').innerHTML = `<img src="${photo}">`; };
+    const rm = m.querySelector('#rm'); if (rm) rm.onclick = () => { photo = null; photoChanged = true; m.querySelector('#pv').innerHTML = `<img class="ph0" src="${S.icon}">`; m.querySelector('#pv').className = 'ph dark'; };
+    m.querySelector('[data-a="x"]').onclick = close;
+    m.querySelector('[data-a="ok"]').onclick = () => {
+      const o = read();
+      if (!o.name && !o.num) { toast(sec === 'lego' ? 'Pon al menos el nombre o el nº de set' : 'Pon al menos el nombre'); return; }
+      const keep = { added: it.added || Date.now(), status: it.status };
+      const out = { ...keep, ...o };
+      const nid = id || uid();
+      Store.set(sec, nid, out);
+      if (photoChanged) Store.setMany('img-' + nid, { d: photo });
+      if (ui.sub[sec] !== out.status) ui.sub[sec] = out.status;
+      close(); toast(isNew ? 'Añadido' : 'Guardado');
+    };
+    if (isNew) setTimeout(() => m.querySelector('input[name]').focus(), 60);
+  });
+}
+$('#fab').onclick = () => editItem(ui.tab);
+
+/* =================== Cromos =================== */
+function posterInner(c, big) {
+  const cover = Store.val('cover-' + c.id, 'd');
+  const s = colStats(c), col = c.colors || ['#2b3445', '#4c5a75', '#e5a00d'];
+  const inner = cover ? `<img src="${cover}" alt="">`
+    : `<div class="gen" style="background:linear-gradient(155deg,${col[0]},${col[1]});color:#fff">
+        <div class="pub">${esc(c.publisher || KIND[c.kind || 'otra'].label)}</div>${(KIND[c.kind] || {}).svg || ''}
+        <div class="ttl">${esc(c.name)}</div><div class="yr" style="color:${col[2] || '#fff'}">${esc(c.year || '')}</div></div>`;
+  return `<div class="pimg"${big ? ' style="width:120px"' : ''}>${inner}${s.miss === 0 && s.total ? '<span class="pdone">COMPLETA</span>' : ''}<div class="pbar"><i style="width:${s.pct}%"></i></div></div>`;
+}
+function renderCromos() {
+  if (ui.col) { const c = colsAll().find(x => x.id === ui.col); if (c) return renderCol(c); ui.col = null; }
+  const cols = colsAll(), kinds = [...new Set(cols.map(c => c.kind || 'otra'))];
+  let list = ui.kind === 'all' ? cols : cols.filter(c => (c.kind || 'otra') === ui.kind);
+  const tot = cols.reduce((a, c) => { const s = colStats(c); a.h += s.have; a.t += s.total; a.r += s.rep; return a; }, { h: 0, t: 0, r: 0 });
+  $('#view').innerHTML = `
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <div class="seg"><button data-v="cols" class="${ui.cview === 'cols' ? 'on' : ''}">Colecciones<span class="c">${cols.length}</span></button><button data-v="repes" class="${ui.cview === 'repes' ? 'on' : ''}">Repetidos<span class="c">${tot.r}</span></button></div>
+      ${ui.cview === 'cols' && kinds.length > 1 ? `<div class="chips">${['all', ...kinds].map(k => `<button class="chip ${ui.kind === k ? 'on' : ''}" data-k="${k}">${k === 'all' ? 'Todas' : KIND[k].label}</button>`).join('')}</div>` : ''}
+    </div>
+    ${ui.cview === 'repes' ? repesHtml(cols) : `
+    <div class="stats"><div class="stat"><b>${tot.h.toLocaleString('es-ES')}</b><span>de ${tot.t.toLocaleString('es-ES')} cartas</span></div><div class="stat"><b>${(tot.t - tot.h).toLocaleString('es-ES')}</b><span>faltan</span></div><div class="stat"><b>${tot.r}</b><span>repetidas</span></div></div>
+    <div class="posters">${list.map(c => { const s = colStats(c); return `<button class="poster" data-c="${esc(c.id)}">${posterInner(c)}<div class="pname">${esc(c.name)}</div><div class="psub">${esc(c.year || '')} · ${s.have}/${s.total} · ${s.pct}%</div></button>`; }).join('')}
+      <button class="poster" id="newcol"><div class="addposter">＋<br>Nueva colección</div></button></div>`}`;
+  $('#view').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { ui.cview = b.dataset.v; renderCromos(); });
+  $('#view').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { ui.kind = b.dataset.k; renderCromos(); });
+  $('#view').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { ui.col = b.dataset.c; ui.cf = 'all'; ui.cq = ''; render(); scrollTo(0, 0); });
+  const nc = $('#newcol'); if (nc) nc.onclick = () => editCol();
+  bindRepes();
+}
+const typeLabel = (c, t) => (c.types && c.types[t || '']) || t || 'Básica';
+function tileHtml(c, card, n, showRep) {
+  const [no, name, team, t] = card;
+  return `<div class="ct ${n > 0 ? 'own' : ''}" data-no="${esc(no)}" role="button" tabindex="0">
+    <span class="no">${esc(no)}</span>
+    <span class="cn"><b>${esc(name)}${t ? `<span class="ty">${esc(typeLabel(c, t))}</span>` : ''}</b><span>${esc(team || '')}</span></span>
+    ${n > 0 && (showRep || n > 1) ? `<span class="rp">${n > 1 ? `<button data-r="-1" title="Quitar repetida">−</button><em>×${n - 1}</em>` : ''}<button data-r="1" title="Añadir repetida">+</button></span>` : n > 0 ? `<span class="rp"><button data-r="1" title="Añadir repetida">+</button></span>` : ''}
+  </div>`;
+}
+function setCount(c, no, n) { Store.set('cards-' + c.id, no, n > 0 ? n : null); }
+function renderCol(c) {
+  const m = marks(c.id), s = colStats(c);
+  const q = norm(ui.cq);
+  let cards = c.cards.filter(card => {
+    const n = m[card[0]] || 0;
+    if (ui.cf === 'miss' && n > 0) return false;
+    if (ui.cf === 'have' && n === 0) return false;
+    if (ui.cf === 'rep' && n < 2) return false;
+    if (q && !norm(card.join(' ') + ' ' + typeLabel(c, card[3])).includes(q)) return false;
+    return true;
+  });
+  // agrupar
+  let html = '';
+  if (ui.cg === 'none') html = cards.map(cd => tileHtml(c, cd, m[cd[0]] || 0, ui.cf === 'rep')).join('');
+  else {
+    const g = new Map();
+    for (const cd of cards) { const k = ui.cg === 'team' ? (cd[2] || '—') : typeLabel(c, cd[3]); if (!g.has(k)) g.set(k, []); g.get(k).push(cd); }
+    for (const [k, l] of g) {
+      const h = l.filter(cd => (m[cd[0]] || 0) > 0).length;
+      html += `<div class="ghd"><span>${esc(k)}</span><span>${h}/${l.length}</span></div>` + l.map(cd => tileHtml(c, cd, m[cd[0]] || 0, ui.cf === 'rep')).join('');
+    }
+  }
+  $('#view').innerHTML = `
+    <button class="back" id="back">‹ Colecciones</button>
+    <div class="hero">${posterInner(c, true)}
+      <div style="flex:1;min-width:0"><div class="muted small">${esc([c.publisher, KIND[c.kind || 'otra'].label, c.year].filter(Boolean).join(' · '))}</div><h2>${esc(c.name)}</h2>
+        <div class="prog"><i style="width:${s.pct}%"></i></div>
+        <div class="small"><b>${s.have}</b> de ${s.total} · <b>${s.pct}%</b> · faltan <b>${s.miss}</b> · repetidas <b>${s.rep}</b></div>
+        <div class="row" style="margin-top:8px"><button class="btn sm" id="copyMiss">📋 Copiar faltas</button><button class="btn sm ghost" id="colMenu">⋯ Más</button></div></div></div>
+    <div class="tools" style="margin-top:0">
+      <div class="chips">${[['all', 'Todas', s.total], ['miss', 'Me faltan', s.miss], ['have', 'Las tengo', s.have], ['rep', 'Repetidas', s.rep]].map(([k, l, n]) => `<button class="chip ${ui.cf === k ? 'on' : ''}" data-f="${k}">${l} · ${n}</button>`).join('')}</div>
+    </div>
+    <div class="tools">
+      <input class="in search" id="cq" placeholder="Buscar jugador, equipo, nº…" value="${esc(ui.cq)}">
+      <select class="in" id="cg"><option value="team" ${ui.cg === 'team' ? 'selected' : ''}>Por equipo</option><option value="type" ${ui.cg === 'type' ? 'selected' : ''}>Por tipo de carta</option><option value="none" ${ui.cg === 'none' ? 'selected' : ''}>Por número</option></select>
+    </div>
+    <div class="quick"><span class="small muted">Marcar rápido:</span><input class="in" id="qn" placeholder="Números: 12, 15, 200-210" inputmode="text">
+      <button class="btn sm pri" data-qm="have">Las tengo</button><button class="btn sm" data-qm="rep">+1 repetida</button><button class="btn sm ghost" data-qm="off">Quitar</button></div>
+    <div class="cgrid" id="cgrid">${html || '<div class="empty" style="grid-column:1/-1">' + (ui.cf === 'miss' ? '<b>¡No te falta ninguna! 🎉</b>' : 'Nada que mostrar') + '</div>'}</div>
+    ${c.note ? `<p class="muted small" style="margin-top:16px">${esc(c.note)}</p>` : ''}`;
+  $('#back').onclick = () => { ui.col = null; render(); };
+  $('#view').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { ui.cf = b.dataset.f; renderCol(c); });
+  $('#cg').onchange = e => { ui.cg = e.target.value; renderCol(c); };
+  const qi = $('#cq'); qi.oninput = () => { ui.cq = qi.value; const p = qi.selectionStart; renderCol(c); const n = $('#cq'); n.focus(); n.setSelectionRange(p, p); };
+  $('#cgrid').onclick = async e => {
+    const t = e.target.closest('.ct'); if (!t) return;
+    const no = t.dataset.no, n = marks(c.id)[no] || 0, r = e.target.closest('[data-r]');
+    if (r) { setCount(c, no, Math.max(1, n + Number(r.dataset.r))); return; }
+    if (n > 1 && !(await confirmBox(`La ${esc(no)} tiene ${n - 1} repetida${n > 2 ? 's' : ''}. ¿Quitarla del todo?`, 'Quitar', 'red'))) return;
+    setCount(c, no, n > 0 ? 0 : 1);
+  };
+  $('#view').querySelectorAll('[data-qm]').forEach(b => b.onclick = () => {
+    const nos = parseNums($('#qn').value, c); if (!nos.length) { toast('Escribe números que existan en la colección'); return; }
+    const mm = marks(c.id), o = {};
+    for (const no of nos) { const n = mm[no] || 0; o[no] = b.dataset.qm === 'have' ? Math.max(1, n) : b.dataset.qm === 'rep' ? Math.max(1, n) + (n > 0 ? 1 : 0) : null; }
+    Store.setMany('cards-' + c.id, o);
+    toast(`${nos.length} carta${nos.length > 1 ? 's' : ''} ${b.dataset.qm === 'have' ? 'marcadas' : b.dataset.qm === 'rep' ? 'con repetida' : 'quitadas'}`);
+    $('#qn').value = '';
+  });
+  $('#qn').onkeydown = e => { if (e.key === 'Enter') $('[data-qm="have"]').click(); };
+  $('#copyMiss').onclick = () => {
+    const mm = marks(c.id), miss = c.cards.filter(cd => !(mm[cd[0]] > 0)).map(cd => cd[0]);
+    copy(`${c.name} ${c.year || ''} · me faltan ${miss.length}: ${miss.join(', ')}`);
+  };
+  $('#colMenu').onclick = () => colMenu(c);
+}
+function parseNums(txt, c) {
+  const valid = new Set(c.cards.map(cd => cd[0])), out = [];
+  for (const tok of String(txt).split(/[\s,;]+/).filter(Boolean)) {
+    const r = tok.match(/^(\d+)-(\d+)$/);
+    if (r) { for (let i = +r[1]; i <= +r[2] && i - +r[1] < 2000; i++) if (valid.has(String(i))) out.push(String(i)); }
+    else if (valid.has(tok)) out.push(tok); else { const f = [...valid].find(v => v.toLowerCase() === tok.toLowerCase()); if (f) out.push(f); }
+  }
+  return [...new Set(out)];
+}
+function copy(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copiado'), () => modal(`<h3>Copia esto</h3><textarea class="in" style="width:100%" rows="8">${esc(t)}</textarea><div class="acts"><button class="btn pri" data-c>Cerrar</button></div>`, (m, close) => m.querySelector('[data-c]').onclick = close)); }
+function repesHtml(cols) {
+  const q = norm(ui.rq);
+  let out = '', any = false;
+  for (const c of cols) {
+    const m = marks(c.id);
+    const l = c.cards.filter(cd => (m[cd[0]] || 0) > 1 && (!q || norm(cd.join(' ')).includes(q)));
+    if (!l.length) continue; any = true;
+    const tot = l.reduce((a, cd) => a + m[cd[0]] - 1, 0);
+    out += `<div class="ghd"><span>${esc(c.name)} ${esc(c.year || '')}</span><span>${tot} repetida${tot > 1 ? 's' : ''} <button class="btn sm ghost" data-cp="${esc(c.id)}" style="margin-left:6px">📋 Copiar</button></span></div>` + l.map(cd => tileHtml(c, cd, m[cd[0]], true).replace('class="ct', `data-col="${esc(c.id)}" class="ct`)).join('');
+  }
+  return `<div class="tools" style="margin-top:0"><input class="in search" id="rq" placeholder="Buscar en repetidas…" value="${esc(ui.rq)}"></div>
+    <div class="cgrid wide" id="rgrid">${any ? out : `<div class="empty" style="grid-column:1/-1"><b>No tienes repetidas${q ? ' que coincidan' : ''}</b>Dentro de cada colección, pulsa ＋ en una carta que ya tengas para sumar una repetida.</div>`}</div>`;
+}
+function bindRepes() {
+  const g = $('#rgrid'); if (!g) return;
+  const qi = $('#rq'); qi.oninput = () => { ui.rq = qi.value; const p = qi.selectionStart; renderCromos(); const n = $('#rq'); n.focus(); n.setSelectionRange(p, p); };
+  g.onclick = e => {
+    const cp = e.target.closest('[data-cp]');
+    if (cp) { const c = colsAll().find(x => x.id === cp.dataset.cp), m = marks(c.id); copy(`${c.name} ${c.year || ''} · repetidas: ` + c.cards.filter(cd => m[cd[0]] > 1).map(cd => cd[0] + (m[cd[0]] > 2 ? ` (×${m[cd[0]] - 1})` : '')).join(', ')); return; }
+    const t = e.target.closest('.ct'), r = e.target.closest('[data-r]'); if (!t || !r) return;
+    const c = colsAll().find(x => x.id === t.dataset.col), n = marks(c.id)[t.dataset.no] || 0;
+    setCount(c, t.dataset.no, Math.max(1, n + Number(r.dataset.r)));
+  };
+}
+function colMenu(c) {
+  const hasCover = !!Store.val('cover-' + c.id, 'd');
+  modal(`<h3>${esc(c.name)}</h3><div style="display:grid;gap:8px">
+    <button class="btn" data-a="cover">🖼️ ${hasCover ? 'Cambiar' : 'Poner'} carátula (foto)</button>
+    ${hasCover ? '<button class="btn ghost" data-a="nocover">Volver a la carátula de la app</button>' : ''}
+    ${c.custom ? '<button class="btn" data-a="edit">✏️ Editar colección</button>' : ''}
+    <button class="btn ghost" data-a="all">Marcar todas como que las tengo</button>
+    <button class="btn red" data-a="reset">Desmarcar todas</button>
+    <button class="btn red" data-a="hide">${c.custom ? 'Borrar colección' : 'Ocultar colección'}</button></div>
+    <div class="acts"><button class="btn ghost" data-a="x">Cerrar</button></div>`,
+  (m, close) => m.onclick = async e => {
+    const a = e.target.closest('[data-a]'); if (!a) return;
+    const k = a.dataset.a;
+    if (k === 'x') close();
+    if (k === 'cover') { const f = await pickFile('image/*'); if (!f) return; Store.setMany('cover-' + c.id, { d: await shrink(f, 600, .82) }); close(); }
+    if (k === 'nocover') { Store.setMany('cover-' + c.id, { d: null }); close(); }
+    if (k === 'edit') { close(); editCol(c); }
+    if (k === 'all' && await confirmBox('¿Marcar las ' + c.cards.length + ' cartas como que las tienes? (las repetidas se mantienen)')) { const mm = marks(c.id), o = {}; c.cards.forEach(cd => { o[cd[0]] = Math.max(1, mm[cd[0]] || 0); }); Store.setMany('cards-' + c.id, o); close(); }
+    if (k === 'reset' && await confirmBox('¿Desmarcar todas las cartas de esta colección (también las repetidas)?', 'Desmarcar', 'red')) { const o = {}; Object.keys(marks(c.id)).forEach(no => o[no] = null); Store.setMany('cards-' + c.id, o); close(); }
+    if (k === 'hide' && await confirmBox(c.custom ? '¿Borrar esta colección?' : '¿Ocultar esta colección? Tus marcas se guardan (puedes volver a mostrarla en Ajustes).', c.custom ? 'Borrar' : 'Ocultar', 'red')) {
+      if (c.custom) Store.set('cols', c.id, null); else Store.set('colhide', c.id, true);
+      ui.col = null; close(); render();
+    }
+  });
+}
+function editCol(c) {
+  const isNew = !c;
+  c = c || { name: '', year: '', kind: 'futbol', publisher: 'Panini', colors: ['#24324a', '#4a6aa8', '#ffd400'], cards: [] };
+  const txt = c.cards.map(cd => cd.filter((x, i) => i < 3 || x).join('|')).join('\n');
+  modal(`<h3>${isNew ? 'Nueva colección' : 'Editar colección'}</h3>
+    <p class="muted small" style="margin-top:-6px">Las colecciones grandes (con todos los nombres) mejor pídemelas y las cargo yo. Aquí puedes crear una rápida.</p>
+    <form class="frm" id="f">
+      <label class="w">Nombre<input class="in" name="name" value="${esc(c.name)}" placeholder="Pokémon Escarlata y Púrpura"></label>
+      <label>Año / temporada<input class="in" name="year" value="${esc(c.year)}"></label>
+      <label>Tipo<select class="in" name="kind">${Object.entries(KIND).map(([k, v]) => `<option value="${k}" ${c.kind === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
+      <label>Editorial<input class="in" name="publisher" value="${esc(c.publisher || '')}"></label>
+      <label>Colores carátula<span class="row"><input type="color" name="c0" value="${c.colors[0]}"><input type="color" name="c1" value="${c.colors[1]}"><input type="color" name="c2" value="${c.colors[2] || '#ffffff'}"></span></label>
+      <label class="w">Cartas: una por línea «número|nombre|equipo|tipo», o solo un rango «1-200»<textarea class="in" name="cards" rows="7" placeholder="1|Pikachu|Eléctrico\n2|Charmander|Fuego\n…">${esc(txt)}</textarea></label>
+    </form>
+    <div class="acts"><button class="btn ghost" data-a="x">Cancelar</button><button class="btn pri" data-a="ok">Guardar</button></div>`,
+  (m, close) => {
+    m.querySelector('[data-a="x"]').onclick = close;
+    m.querySelector('[data-a="ok"]').onclick = () => {
+      const fd = new FormData(m.querySelector('#f')), g = k => String(fd.get(k) || '').trim();
+      if (!g('name')) return toast('Ponle nombre');
+      const raw = g('cards'); let cards = [];
+      const rg = raw.match(/^(\d+)\s*-\s*(\d+)$/);
+      if (rg) for (let i = +rg[1]; i <= +rg[2] && i - +rg[1] < 3000; i++) cards.push([String(i), 'Carta ' + i, '', '']);
+      else cards = raw.split('\n').map(l => l.trim()).filter(Boolean).map((l, i) => { const p = l.split('|').map(x => x.trim()); return p.length === 1 ? [String(i + 1), p[0], '', ''] : [p[0], p[1] || '', p[2] || '', p[3] || '']; });
+      if (!cards.length) return toast('Añade las cartas (o un rango como 1-200)');
+      const out = { name: g('name'), year: g('year'), kind: g('kind'), publisher: g('publisher'), colors: [g('c0'), g('c1'), g('c2')], cards, types: {} };
+      [...new Set(cards.map(cd => cd[3]).filter(Boolean))].forEach(t => out.types[t] = t);
+      Store.set('cols', c.id || ('c' + uid()), out);
+      close(); toast('Colección guardada');
+    };
+  });
+}
+
+/* =================== Ajustes =================== */
+$('#btnSettings').onclick = () => {
+  const S = Store.sync, hidden = Object.keys(Store.get('colhide'));
+  const log = (window.STOCK_CHANGELOG || []).slice(0, 5).map(v => `<div style="margin-top:8px"><b>v${esc(v.v)}</b><ul style="margin:4px 0;padding-left:18px">${v.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
+  modal(`<h3>Ajustes</h3>
+    <div class="kv" style="margin-bottom:14px"><span>Cuenta</span><div>${esc(S.email || '—')}</div><span>Sincronización</span><div>${S.on ? (S.err ? '⚠️ ' + esc(S.err) : '✓ Al día con tu cuenta') : 'Solo en este dispositivo'}</div><span>Versión</span><div>v${esc(window.STOCK_VERSION || '?')}${Store.inApp ? ' · app' : ' · web'}</div></div>
+    <div style="display:grid;gap:8px">
+      <button class="btn" data-a="exp">💾 Descargar copia de seguridad</button>
+      <button class="btn" data-a="imp">📥 Importar (copia o lista que te prepare)</button>
+      ${hidden.length ? '<button class="btn ghost" data-a="unhide">Volver a mostrar colecciones ocultas (' + hidden.length + ')</button>' : ''}
+      ${Store.inApp ? '' : '<a class="btn ghost" style="text-align:center;text-decoration:none;color:inherit" href="https://github.com/avillar25/stock/releases/latest" target="_blank" rel="noopener">📱 Descargar la app de Android (APK)</a>'}
+      <button class="btn red" data-a="out">Cerrar sesión</button></div>
+    <div class="small muted" style="margin-top:14px"><b style="color:var(--tx)">Novedades</b>${log}</div>
+    <div class="acts"><button class="btn pri" data-a="x">Cerrar</button></div>`,
+  (m, close) => m.onclick = async e => {
+    const a = e.target.closest('[data-a]'); if (!a) return;
+    const k = a.dataset.a;
+    if (k === 'x') close();
+    if (k === 'exp') { const b = new Blob([JSON.stringify(Store.exportAll())], { type: 'application/json' }); const u = URL.createObjectURL(b); const l = Object.assign(document.createElement('a'), { href: u, download: `stock-copia-${today()}.json` }); l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
+    if (k === 'imp') {
+      const f = await pickFile('.json,application/json'); if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        const n = Object.values(data.docs || {}).reduce((a, v) => a + Object.keys(v || {}).length, 0);
+        if (!(await confirmBox(`Importar ${n} elemento${n === 1 ? '' : 's'} de «${esc(f.name)}»? Se añaden a lo que ya tienes (si algo ya existe, se actualiza).`, 'Importar'))) return;
+        Store.importAll(data, 'merge'); close(); toast('Importado');
+      } catch (err) { toast('No se pudo leer: ' + err.message); }
+    }
+    if (k === 'unhide') { Store.setMany('colhide', Object.fromEntries(hidden.map(h => [h, null]))); close(); }
+    if (k === 'out' && await confirmBox('¿Cerrar sesión en este dispositivo?', 'Cerrar sesión', 'red')) Store.signOut();
+  });
+};
+
+/* =================== Arranque =================== */
+fetch('colecciones.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => []).then(c => { COLS_BASE = c; return window.StoreReady; }).then(() => {
+  Store.on(() => render());
+  Store.badge();
+  render();
+});
+if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname !== 'localhost') navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>

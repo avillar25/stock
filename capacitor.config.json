@@ -1,0 +1,6 @@
+{
+  "appId": "es.alexvillar.stock",
+  "appName": "Stock",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

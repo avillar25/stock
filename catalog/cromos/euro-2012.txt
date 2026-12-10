@@ -1,0 +1,305 @@
+1|Petr Čech|Chequia
+2|Michal Kadlec|Chequia
+3|Roman Hubník|Chequia
+4|Zdeněk Pospěch|Chequia
+5|Tomáš Sivok|Chequia
+6|Jaroslav Plašil|Chequia
+7|Jan Polák|Chequia
+8|Tomáš Rosický|Chequia|SP
+9|Tomáš Hübschman|Chequia
+10|Tomáš Necid|Chequia|RS
+11|Milan Baroš|Chequia
+12|Jan Rezek|Chequia
+13|Thomas Sørensen|Dinamarca
+14|Simon Kjær|Dinamarca
+15|Daniel Agger|Dinamarca
+16|Lars Jacobsen|Dinamarca
+17|Simon Poulsen|Dinamarca
+18|Christian Eriksen|Dinamarca|RS
+19|Michael Krohn-Dehli|Dinamarca
+20|William Kvist|Dinamarca
+21|Christian Poulsen|Dinamarca
+22|Michael Silberbauer|Dinamarca
+23|Dennis Rommedahl|Dinamarca|SP
+24|Nicklas Bendtner|Dinamarca
+25|Manuel Neuer|Alemania
+26|Jérôme Boateng|Alemania
+27|Holger Badstuber|Alemania
+28|Philipp Lahm|Alemania|SP
+29|Per Mertesacker|Alemania
+30|Mats Hummels|Alemania
+31|Dennis Aogo|Alemania
+32|Toni Kroos|Alemania|RS
+33|Sami Khedira|Alemania
+34|Bastian Schweinsteiger|Alemania|SP
+35|Mesut Özil|Alemania|SP
+36|Mario Götze|Alemania
+37|Marco Reus|Alemania
+38|Lukas Podolski|Alemania
+39|Miroslav Klose|Alemania
+40|Thomas Müller|Alemania
+41|Mario Gómez|Alemania|SP
+42|André Schürrle|Alemania
+43|Joe Hart|Inglaterra
+44|Rio Ferdinand|Inglaterra
+45|Gary Cahill|Inglaterra
+46|John Terry|Inglaterra
+47|Glen Johnson|Inglaterra
+48|Ashley Cole|Inglaterra
+49|Ashley Young|Inglaterra
+50|Gareth Barry|Inglaterra
+51|James Milner|Inglaterra
+52|Frank Lampard|Inglaterra|SP
+53|Jack Wilshere|Inglaterra|RS
+54|Steven Gerrard|Inglaterra
+55|Theo Walcott|Inglaterra
+56|Darren Bent|Inglaterra
+57|Wayne Rooney|Inglaterra|SP
+58|Iker Casillas|España
+59|Carles Puyol|España
+60|Álvaro Arbeloa|España
+61|Sergio Ramos|España
+62|Gerard Piqué|España|SP
+63|Jordi Alba|España
+64|Xabi Alonso|España
+65|Xavi Hernández|España|SP
+66|Andrés Iniesta|España|SP
+67|Sergio Busquets|España
+68|Santi Cazorla|España
+69|Thiago Alcántara|España|RS
+70|Cesc Fàbregas|España
+71|David Silva|España
+72|Pedro Rodríguez|España
+73|Juan Mata|España
+74|David Villa|España|SP
+75|Fernando Torres|España
+76|Hugo Lloris|Francia
+77|Gaël Clichy|Francia
+78|Éric Abidal|Francia
+79|Anthony Réveillère|Francia
+80|Bacary Sagna|Francia
+81|Adil Rami|Francia|RS
+82|Philippe Mexès|Francia
+83|Florent Malouda|Francia
+84|Yann M'Vila|Francia
+85|Samir Nasri|Francia|SP
+86|Yoann Gourcuff|Francia
+87|Franck Ribéry|Francia|SP
+88|Alou Diarra|Francia
+89|Karim Benzema|Francia
+90|Loïc Rémy|Francia
+91|Alexandros Tzorvas|Grecia
+92|Loukas Vyntra|Grecia
+93|Kyriakos Papadopoulos|Grecia
+94|Sokratis Papastathopoulos|Grecia
+95|Giorgos Karagounis|Grecia|SP
+96|Kostas Katsouranis|Grecia
+97|Giannis Fetfatzidis|Grecia|RS
+98|Sotiris Ninis|Grecia
+99|Alexandros Tziolis|Grecia
+100|Dimitris Salpingidis|Grecia
+101|Giorgos Samaras|Grecia
+102|Fanis Gekas|Grecia
+103|Stipe Pletikosa|Croacia
+104|Josip Šimunić|Croacia
+105|Vedran Ćorluka|Croacia
+106|Ivan Strinić|Croacia
+107|Luka Modrić|Croacia|SP
+108|Niko Kranjčar|Croacia
+109|Ivan Rakitić|Croacia|RS
+110|Danijel Pranjić|Croacia
+111|Darijo Srna|Croacia|SP
+112|Mario Mandžukić|Croacia
+113|Eduardo|Croacia
+114|Nikica Jelavić|Croacia
+115|Gianluigi Buffon|Italia
+116|Andrea Ranocchia|Italia
+117|Andrea Barzagli|Italia
+118|Federico Balzaretti|Italia
+119|Domenico Criscito|Italia
+120|Giorgio Chiellini|Italia
+121|Riccardo Montolivo|Italia
+122|Christian Maggio|Italia
+123|Alberto Aquilani|Italia
+124|Andrea Pirlo|Italia|SP
+125|Daniele De Rossi|Italia|SP
+126|Thiago Motta|Italia
+127|Claudio Marchisio|Italia|SP
+128|Alessandro Matri|Italia
+129|Giampaolo Pazzini|Italia
+130|Pablo Osvaldo|Italia
+131|Sebastian Giovinco|Italia
+132|Mario Balotelli|Italia|RS
+133|Maarten Stekelenburg|Países Bajos
+134|John Heitinga|Países Bajos
+135|Gregory van der Wiel|Países Bajos
+136|Joris Mathijsen|Países Bajos
+137|Erik Pieters|Países Bajos
+138|Rafael van der Vaart|Países Bajos
+139|Ibrahim Afellay|Países Bajos
+140|Nigel de Jong|Países Bajos
+141|Wesley Sneijder|Países Bajos|SP
+142|Eljero Elia|Países Bajos
+143|Kevin Strootman|Países Bajos|RS
+144|Georginio Wijnaldum|Países Bajos
+145|Mark van Bommel|Países Bajos
+146|Arjen Robben|Países Bajos|SP
+147|Klaas-Jan Huntelaar|Países Bajos|SP
+148|Robin van Persie|Países Bajos|SP
+149|Luuk de Jong|Países Bajos
+150|Dirk Kuyt|Países Bajos
+151|Wojciech Szczęsny|Polonia
+152|Arkadiusz Głowacki|Polonia
+153|Dariusz Dudka|Polonia
+154|Jakub Wawrzyniak|Polonia
+155|Łukasz Piszczek|Polonia|RS
+156|Marcin Wasilewski|Polonia
+157|Rafał Murawski|Polonia
+158|Jakub Błaszczykowski|Polonia
+159|Ludovic Obraniak|Polonia
+160|Adrian Mierzejewski|Polonia
+161|Paweł Brożek|Polonia
+162|Robert Lewandowski|Polonia|SP
+163|Rui Patrício|Portugal
+164|Fábio Coentrão|Portugal
+165|Rolando|Portugal
+166|Pepe|Portugal
+167|Bruno Alves|Portugal
+168|João Pereira|Portugal
+169|Raul Meireles|Portugal
+170|Nani|Portugal|SP
+171|Ricardo Quaresma|Portugal
+172|Miguel Veloso|Portugal
+173|João Moutinho|Portugal
+174|Rúben Micael|Portugal|RS
+175|Cristiano Ronaldo|Portugal|SP
+176|Hélder Postiga|Portugal
+177|Hugo Almeida|Portugal
+178|Shay Given|Irlanda
+179|John O'Shea|Irlanda
+180|Sean St Ledger|Irlanda
+181|Stephen Ward|Irlanda
+182|Richard Dunne|Irlanda
+183|Glenn Whelan|Irlanda
+184|Keith Fahey|Irlanda
+185|Aiden McGeady|Irlanda|SP
+186|Damien Duff|Irlanda
+187|Shane Long|Irlanda|RS
+188|Kevin Doyle|Irlanda
+189|Robbie Keane|Irlanda|SP
+190|Vyacheslav Malafeev|Rusia
+191|Aleksandr Anyukov|Rusia
+192|Vasili Berezutskiy|Rusia
+193|Sergei Ignashevich|Rusia
+194|Alan Dzagoev|Rusia|RS
+195|Yuri Zhirkov|Rusia|SP
+196|Roman Shirokov|Rusia
+197|Konstantin Zyryanov|Rusia
+198|Aleksandr Kerzhakov|Rusia
+199|Pavel Pogrebnyak|Rusia
+200|Roman Pavlyuchenko|Rusia
+201|Andrei Arshavin|Rusia|SP
+202|Andreas Isaksson|Suecia
+203|Daniel Majstorović|Suecia
+204|Mikael Lustig|Suecia
+205|Andreas Granqvist|Suecia
+206|Olof Mellberg|Suecia
+207|Kim Källström|Suecia
+208|Pontus Wernbloom|Suecia
+209|Sebastian Larsson|Suecia
+210|Rasmus Elm|Suecia
+211|Zlatan Ibrahimović|Suecia|SP
+212|Johan Elmander|Suecia
+213|Ola Toivonen|Suecia|RS
+214|Oleksandr Shovkovskiy|Ucrania
+215|Dmytro Chygrynskiy|Ucrania
+216|Yaroslav Rakitskiy|Ucrania
+217|Artem Fedetskiy|Ucrania
+218|Anatoliy Tymoshchuk|Ucrania|SP
+219|Oleh Gusev|Ucrania
+220|Andriy Yarmolenko|Ucrania|RS
+221|Ruslan Rotan|Ucrania
+222|Yevhen Konoplyanka|Ucrania
+223|Andriy Voronin|Ucrania|SP
+224|Andriy Shevchenko|Ucrania
+225|Artem Milevskiy|Ucrania
+226|Petr Čech|Chequia|GS
+227|Thomas Sørensen|Dinamarca|GS
+228|Manuel Neuer|Alemania|GS
+229|Joe Hart|Inglaterra|GS
+230|Hugo Lloris|Francia|GS
+231|Alexandros Tzorvas|Grecia|GS
+232|Stipe Pletikosa|Croacia|GS
+233|Gianluigi Buffon|Italia|GS
+234|Maarten Stekelenburg|Países Bajos|GS
+235|Wojciech Szczęsny|Polonia|GS
+236|Rui Patrício|Portugal|GS
+237|Shay Given|Irlanda|GS
+238|Vyacheslav Malafeev|Rusia|GS
+239|Andreas Isaksson|Suecia|GS
+240|Oleksandr Shovkovskiy|Ucrania|GS
+241|Jaroslav Plašil|Chequia|FF
+242|Milan Baroš|Chequia|FF
+243|Christian Eriksen|Dinamarca|FF
+244|Mario Götze|Alemania|FF
+245|Thomas Müller|Alemania|FF
+246|Miroslav Klose|Alemania|FF
+247|Rio Ferdinand|Inglaterra|FF
+248|John Terry|Inglaterra|FF
+249|Steven Gerrard|Inglaterra|FF
+250|Sergio Ramos|España|FF
+251|Carles Puyol|España|FF
+252|Xabi Alonso|España|FF
+253|Philippe Mexès|Francia|FF
+254|Yoann Gourcuff|Francia|FF
+255|Giorgos Karagounis|Grecia|FF
+256|Giorgos Samaras|Grecia|FF
+257|Darijo Srna|Croacia|FF
+258|Giorgio Chiellini|Italia|FF
+259|Claudio Marchisio|Italia|FF
+260|Mario Balotelli|Italia|FF
+261|Rafael van der Vaart|Países Bajos|FF
+262|Mark van Bommel|Países Bajos|FF
+263|Dirk Kuyt|Países Bajos|FF
+264|Jakub Błaszczykowski|Polonia|FF
+265|Robert Lewandowski|Polonia|FF
+266|Ricardo Quaresma|Portugal|FF
+267|Raul Meireles|Portugal|FF
+268|João Moutinho|Portugal|FF
+269|Aiden McGeady|Irlanda|FF
+270|Damien Duff|Irlanda|FF
+271|Sergei Ignashevich|Rusia|FF
+272|Konstantin Zyryanov|Rusia|FF
+273|Olof Mellberg|Suecia|FF
+274|Andriy Voronin|Ucrania|FF
+275|Andriy Shevchenko|Ucrania|FF
+276|Tomáš Rosický|Chequia|MA
+277|Dennis Rommedahl|Dinamarca|MA
+278|Bastian Schweinsteiger|Alemania|MA
+279|Mesut Özil|Alemania|MA
+280|Mario Gómez|Alemania|MA
+281|Frank Lampard|Inglaterra|MA
+282|Wayne Rooney|Inglaterra|MA
+283|Gerard Piqué|España|MA
+284|Andrés Iniesta|España|MA
+285|David Villa|España|MA
+286|Samir Nasri|Francia|MA
+287|Franck Ribéry|Francia|MA
+288|Luka Modrić|Croacia|MA
+289|Andrea Pirlo|Italia|MA
+290|Daniele De Rossi|Italia|MA
+291|Wesley Sneijder|Países Bajos|MA
+292|Klaas-Jan Huntelaar|Países Bajos|MA
+293|Robin van Persie|Países Bajos|MA
+294|Pepe|Portugal|MA
+295|Nani|Portugal|MA
+296|Robbie Keane|Irlanda|MA
+297|Yuri Zhirkov|Rusia|MA
+298|Andrei Arshavin|Rusia|MA
+299|Zlatan Ibrahimović|Suecia|MA
+300|Anatoliy Tymoshchuk|Ucrania|MA
+301|Philipp Lahm|Alemania|TM
+302|Iker Casillas|España|TM
+303|Xavi Hernández|España|TM
+304|Arjen Robben|Países Bajos|TM
+305|Cristiano Ronaldo|Portugal|TM
