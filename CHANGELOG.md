@@ -1,5 +1,9 @@
 # Cambios
 
+## v1.5.1
+- UDM · Lista completa: cada set lleva la foto de su lámina (sacada de tu Excel). Tócala para verla en grande.
+- La 2ª hoja del Excel pasa a llamarse «Dragon Ball Daima».
+
 ## v1.5.0
 - UDM · Lista completa en 4 fases: ○ me falta, ● lo tengo, 🧾 confirmado por pedido y ✅ confirmado físicamente. Tocando un UDM pasa a la fase siguiente; barra de progreso y filtro por fase. En la ficha, botones «Confirmado por pedido» y «Lo he visto en casa».
 

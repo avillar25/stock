@@ -11,5 +11,6 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (u.origin !== location.origin) return;
+  if (u.pathname.includes('/udm/') && u.pathname.endsWith('.jpg')) { e.respondWith(caches.open('stock-img').then(c => c.match(e.request).then(r => r || fetch(e.request).then(n => { if (n.ok) c.put(e.request, n.clone()); return n; })))); return; }
   e.respondWith(fetch(e.request).then(n => { if (n.ok) caches.open(C).then(c => c.put(e.request, n.clone())); return n; }).catch(() => caches.match(e.request)));
 });

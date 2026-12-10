@@ -106,6 +106,9 @@ main{max-width:1200px;margin:0 auto;padding:14px 14px calc(90px + env(safe-area-
 .ct.ph1{border-color:rgba(62,207,116,.45)}.ct.ph1 .no{background:rgba(62,207,116,.25);color:var(--ok)}
 .ct.ph2{border-color:rgba(76,141,255,.6);background:linear-gradient(90deg,rgba(76,141,255,.14),var(--s1) 70%)}.ct.ph2 .no{background:var(--blue);color:#fff}
 .ct.ph3{border-color:rgba(62,207,116,.7);background:linear-gradient(90deg,rgba(62,207,116,.18),var(--s1) 70%)}.ct.ph3 .no{background:var(--ok);color:#05200f}
+.ghd.gimg{align-items:center;gap:12px;justify-content:flex-start}
+.ghd.gimg>span:nth-of-type(2){margin-left:auto}
+.ghd img{width:86px;height:86px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;flex:none;background:#fff}
 .phbar{display:flex;height:8px;border-radius:8px;overflow:hidden;background:var(--s2);margin:12px 0 0}
 .phbar i{display:block;height:100%}.phbar .p1{background:rgba(62,207,116,.45)}.phbar .p2{background:var(--blue)}.phbar .p3{background:var(--ok)}
 .ct.wantt .no{background:rgba(229,160,13,.25);color:var(--acc2)}
@@ -298,7 +301,9 @@ const kindInfo = (sec, k) => KINDS[sec].find(x => x.k === k) || KINDS[sec][0];
 const iconOf = (sec, it) => kindInfo(sec, kindOf(sec, it)).icon;
 const setKind = (sec, k) => { ui.kinds[sec] = k; try { localStorage.setItem('stock-kind-' + sec, k); } catch (e) {} };
 const udmLine = it => it.line || '';
-const udmCmp = (a, b) => natcmp(a.serie || udmLine(a), b.serie || udmLine(b)) || (Number(a.setn) || 0) - (Number(b.setn) || 0) || (Number(a.pos) || 0) - (Number(b.pos) || 0) || natcmp(a.name || '', b.name || '');
+const SERIE_ORD = { 'UDM Burst': 0, 'Dragon Ball Daima': 1, 'UDM Sets (objetos)': 2 };
+const serieRank = it => it.serie in SERIE_ORD ? SERIE_ORD[it.serie] : 9;
+const udmCmp = (a, b) => serieRank(a) - serieRank(b) || natcmp(a.serie || udmLine(a), b.serie || udmLine(b)) || (Number(a.setn) || 0) - (Number(b.setn) || 0) || (Number(a.pos) || 0) - (Number(b.pos) || 0) || natcmp(a.name || '', b.name || '');
 function renderItems(sec) {
   const S = SECTIONS[sec], st = ui.sub[sec];
   if (sec === 'dbz' && kindInfo(sec, ui.kinds[sec]).k === 'udm' && st === 'all') return renderUdmList();
@@ -364,6 +369,9 @@ function setPhase(sec, id, ph) {
   else { o.status = 'have'; if (ph === 1) delete o.conf; else o.conf = ph === 2 ? 'pedido' : 'fisico'; }
   Store.set(sec, id, o);
 }
+let UDM_IMG = {};
+fetch('udm/index.json').then(r => r.json()).then(j => { UDM_IMG = j; if (ui.tab === 'dbz') render(); }).catch(() => {});
+const udmImg = line => UDM_IMG[line] || UDM_IMG[String(line).replace('Dragon Ball Daima', 'UDM Burst (2ª hoja)')] || '';
 function renderUdmList() {
   const all = items('dbz').filter(i => kindOf('dbz', i) === 'udm');
   const f = ui.udmF || 'all', q = norm(ui.q.dbz);
@@ -379,7 +387,8 @@ function renderUdmList() {
   let html = '';
   for (const [k, l] of groups) {
     const c = [1, 2, 3].map(p => l.filter(i => phaseOf(i) === p).length);
-    html += `<div class="ghd"><span>${esc(k)}</span><span title="tengo · por pedido · físicamente">${c[0] + c[1] + c[2]}/${l.length}${c[1] ? ' · 🧾' + c[1] : ''}${c[2] ? ' · ✅' + c[2] : ''}</span></div>` + l.map(tile).join('');
+    const im = udmImg(k);
+    html += `<div class="ghd${im ? ' gimg' : ''}">${im ? `<img src="${esc(im)}" alt="" loading="lazy" data-big="${esc(im)}" data-t="${esc(k)}">` : ''}<span>${esc(k)}</span><span title="tengo · por pedido · físicamente">${c[0] + c[1] + c[2]}/${l.length}${c[1] ? ' · 🧾' + c[1] : ''}${c[2] ? ' · ✅' + c[2] : ''}</span></div>` + l.map(tile).join('');
   }
   const tot = all.length || 1, w = n => (n * 100 / tot).toFixed(2) + '%';
   $('#view').innerHTML = `
@@ -395,6 +404,8 @@ function renderUdmList() {
   $('#view').querySelectorAll('[data-uf]').forEach(b => b.onclick = () => { ui.udmF = b.dataset.uf; renderUdmList(); });
   const qi = $('#q'); qi.oninput = () => { ui.q.dbz = qi.value; const p = qi.selectionStart; renderUdmList(); const n = $('#q'); n.focus(); n.setSelectionRange(p, p); };
   $('#ugrid').onclick = e => {
+    const big = e.target.closest('[data-big]');
+    if (big) { modal(`<h3>${esc(big.dataset.t)}</h3><img src="${esc(big.dataset.big)}" alt="" style="width:100%;border-radius:12px"><div class="acts"><button class="btn pri" data-x>Cerrar</button></div>`, (m, close) => m.querySelector('[data-x]').onclick = close); return; }
     const t = e.target.closest('[data-u]'); if (!t) return;
     const id = t.dataset.u, it = Store.val('dbz', id); if (!it) return;
     if (e.target.closest('[data-more]')) { openItem('dbz', id); return; }
@@ -788,6 +799,9 @@ $('#btnSettings').onclick = () => {
 
 /* =================== Arranque =================== */
 fetch('colecciones.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => []).then(c => { COLS_BASE = c; return window.StoreReady; }).then(() => {
+  // Cambio de nombre: la 2ª hoja del Excel es Dragon Ball Daima (conserva todo lo demás)
+  const ren = Object.entries(Store.get('dbz')).filter(([, v]) => v && v.serie === 'UDM Burst (2ª hoja)');
+  if (ren.length) Store.setMany('dbz', Object.fromEntries(ren.map(([k, v]) => [k, { ...v, serie: 'Dragon Ball Daima', line: String(v.line).replace('UDM Burst (2ª hoja)', 'Dragon Ball Daima') }])));
   Store.on(() => render());
   Store.badge();
   render();
