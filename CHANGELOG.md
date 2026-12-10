@@ -1,5 +1,9 @@
 # Cambios
 
+## v1.5.2
+- Arreglo: al importar se borraban de deseos los UDM y figuras que se llamaban igual que algo que ya tenías (p. ej. todos los «Goku»). Ahora en Dragon Ball se compara serie + nombre, y solo con lo que trae el archivo.
+- Importar: nueva opción «Solo lo que falta», que añade lo nuevo sin tocar lo que ya tienes ni lo que hayas marcado.
+
 ## v1.5.1
 - UDM · Lista completa: cada set lleva la foto de su lámina (sacada de tu Excel). Tócala para verla en grande.
 - La 2ª hoja del Excel pasa a llamarse «Dragon Ball Daima».

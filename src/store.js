@@ -53,17 +53,23 @@
     on(f) { subs.add(f); return () => subs.delete(f); },
     sync: SYNC,
     exportAll() { const o = {}; for (const [n, d] of Object.entries(docs)) o[n] = d.v; return { app: 'stock', v: 1, at: new Date().toISOString(), docs: o }; },
-    importAll(data, mode) {   // mode 'merge' (añade/actualiza) o 'replace'
+    // mode: 'merge' (añade y actualiza), 'missing' (solo añade lo que no está) o 'replace'. Devuelve lo que ha tocado.
+    importAll(data, mode) {
       if (!data || !data.docs) throw new Error('El archivo no es una copia de Stock');
-      const now = Date.now(), names = [];
+      const now = Date.now(), names = [], touched = [];
       for (const [n, v] of Object.entries(data.docs)) {
         const d = D(n);
         if (mode === 'replace') for (const k of Object.keys(d.v)) if (!(k in v)) { delete d.v[k]; d.t[k] = now; }
-        for (const [k, val] of Object.entries(v || {})) { d.v[k] = val; d.t[k] = now; }
+        for (const [k, val] of Object.entries(v || {})) {
+          if (mode === 'missing' && k in d.v) continue;
+          d.v[k] = val; d.t[k] = now; touched.push([n, k]);
+        }
         dirty.add(n); names.push(n);
       }
       persist(); notify(names); pushSoon();
+      return touched;
     },
+    countExisting(data) { let e = 0, t = 0; for (const [n, v] of Object.entries((data && data.docs) || {})) for (const k of Object.keys(v || {})) { t++; if (docs[n] && k in docs[n].v) e++; } return { e, t }; },
     signOut() { if (fb && auth) fb.signOut(auth); },
     inApp: IN_APP,
   };

@@ -498,16 +498,20 @@ function editItem(sec, id, preset) {
   });
 }
 // Al tener algo que estaba en la lista de deseos (mismo nº de set, o mismo nombre en figuras), se quita de deseos
-const wishKey = (sec, it) => sec === 'dbz' && it.kind === 'udm' ? 'u:' + norm((it.line || '') + '|' + (it.name || '')).replace(/[^a-z0-9|]/g, '') : sec === 'lego' && it.num ? 'n:' + String(it.num).trim().replace(/-1$/, '') : 't:' + norm(it.name).replace(/[^a-z0-9]/g, '');
+// En Dragon Ball se compara serie + nombre (hay muchos «Goku» distintos); en LEGO, el nº de set
+const wishKey = (sec, it) => sec === 'dbz' ? 'd:' + (it.kind === 'udm' ? 'u' : 'f') + ':' + norm((it.line || '') + '|' + (it.name || '')).replace(/[^a-z0-9|]/g, '') : sec === 'lego' && it.num ? 'n:' + String(it.num).trim().replace(/-1$/, '') : 't:' + norm(it.name).replace(/[^a-z0-9]/g, '');
 function dropFromWishlist(sec, keepId, it) {
   const k = wishKey(sec, it); if (!k || k === 't:') return 0;
   const gone = items(sec, 'want').filter(w => w.id !== keepId && wishKey(sec, w) === k);
   if (gone.length) { Store.setMany(sec, Object.fromEntries(gone.map(w => [w.id, null]))); toast(`«${SECTIONS[sec].title(gone[0])}» quitado de la lista de deseos`); }
   return gone.length;
 }
-function sweepWishlist() {   // tras importar: limpia de deseos lo que ya tienes
+function sweepWishlist(touched) {   // tras importar: quita de deseos solo lo que el archivo trae como «lo tengo»
   let n = 0;
-  for (const sec of ['lego', 'dbz']) for (const it of items(sec, 'have')) n += dropFromWishlist(sec, it.id, it);
+  for (const [sec, id] of touched || []) {
+    if (sec !== 'lego' && sec !== 'dbz') continue;
+    const it = Store.val(sec, id); if (it && it.status === 'have') n += dropFromWishlist(sec, id, { ...it, id });
+  }
   return n;
 }
 $('#fab').onclick = () => editItem(ui.tab);
@@ -787,9 +791,16 @@ $('#btnSettings').onclick = () => {
       const f = await pickFile('.json,application/json'); if (!f) return;
       try {
         const data = JSON.parse(await f.text());
-        const n = Object.values(data.docs || {}).reduce((a, v) => a + Object.keys(v || {}).length, 0);
-        if (!(await confirmBox(`Importar ${n} elemento${n === 1 ? '' : 's'} de «${esc(f.name)}»? Se añaden a lo que ya tienes (si algo ya existe, se actualiza).`, 'Importar'))) return;
-        Store.importAll(data, 'merge'); close(); const sw = sweepWishlist(); toast(sw ? `Importado · ${sw} quitado${sw > 1 ? 's' : ''} de la lista de deseos` : 'Importado');
+        if (!data || !data.docs) throw new Error('el archivo no es una copia de Stock');
+        const { e, t } = Store.countExisting(data);
+        const mode = await new Promise(res => modal(`<h3>Importar «${esc(f.name)}»</h3>
+          <p style="margin:0 0 6px">Trae <b>${t}</b> elemento${t === 1 ? '' : 's'}${e ? `, de los que <b>${e}</b> ya tienes en la app` : ''}.</p>
+          ${e ? `<p class="muted small" style="margin:0">«Solo lo que falta» añade lo nuevo sin tocar lo que ya tienes (ni lo que hayas marcado). «Añadir y actualizar» sustituye también los que ya tienes por los del archivo.</p>` : ''}
+          <div class="acts"><button class="btn ghost" data-m="">Cancelar</button>${e ? `<button class="btn" data-m="merge">Añadir y actualizar</button><button class="btn pri" data-m="missing">Solo lo que falta (${t - e})</button>` : '<button class="btn pri" data-m="merge">Importar</button>'}</div>`,
+          (m, cl) => m.querySelector('.acts').onclick = ev => { const b = ev.target.closest('[data-m]'); if (!b) return; cl(); res(b.dataset.m); }));
+        if (!mode) return;
+        const touched = Store.importAll(data, mode); close(); const sw = sweepWishlist(touched);
+        toast(`${touched.length} importado${touched.length === 1 ? '' : 's'}` + (sw ? ` · ${sw} quitado${sw > 1 ? 's' : ''} de deseos` : ''));
       } catch (err) { toast('No se pudo leer: ' + err.message); }
     }
     if (k === 'unhide') { Store.setMany('colhide', Object.fromEntries(hidden.map(h => [h, null]))); close(); }
