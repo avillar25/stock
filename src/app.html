@@ -161,6 +161,7 @@ a{color:var(--acc2)}
     <div class="brand"><img src="icon-192.png" alt="">Stock <span id="ver" class="small muted" style="font-weight:500"></span></div>
     <span class="sp"></span>
     <span id="syncDot" class="sync off" title=""></span>
+    <button class="icobtn" id="btnUpdate" title="Actualizar la app">🔄</button>
     <button class="icobtn" id="btnSettings" title="Ajustes">⚙️</button>
   </div>
   <nav class="tabs" id="tabs"></nav>
@@ -843,6 +844,30 @@ async function checkUpdate() {
   } catch (e) {}
 }
 setTimeout(checkUpdate, 2500);
+// Botón 🔄: busca la última versión y la aplica (web: borra la caché y recarga; app: descarga la APK nueva)
+async function hardReload() {
+  try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); } catch (e) {}
+  try { const ks = await caches.keys(); await Promise.all(ks.filter(k => k !== 'stock-img').map(k => caches.delete(k))); } catch (e) {}
+  location.reload();
+}
+$('#btnUpdate').onclick = async () => {
+  const b = $('#btnUpdate'); b.disabled = true; b.style.opacity = .5; toast('Buscando actualización…');
+  let latest = null;
+  try {
+    const url = (Store.inApp ? 'https://avillar25.github.io/stock/' : '') + 'version.js?t=' + Date.now();
+    const m = (await (await fetch(url, { cache: 'no-store' })).text()).match(/STOCK_VERSION="([\d.]+)"/); latest = m && m[1];
+  } catch (e) {}
+  b.disabled = false; b.style.opacity = '';
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  if (!latest) { toast('No se pudo comprobar (¿sin conexión?)'); return; }
+  if (!newer(latest, window.STOCK_VERSION)) {
+    if (Store.inApp) { toast(`Ya tienes la última versión (v${window.STOCK_VERSION})`); return; }
+    toast(`Ya tienes la última (v${window.STOCK_VERSION}). Recargando…`); setTimeout(hardReload, 700); return;
+  }
+  if (Store.inApp) {
+    if (await confirmBox(`Hay una versión nueva: <b>v${esc(latest)}</b> (tienes la v${esc(window.STOCK_VERSION)}). ¿Descargar la APK para instalarla encima?`, 'Descargar')) location.href = 'https://github.com/avillar25/stock/releases/latest/download/stock.apk';
+  } else { toast(`Actualizando a la v${latest}…`); setTimeout(hardReload, 600); }
+};
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 </script>
 </body>

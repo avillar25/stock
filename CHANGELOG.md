@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.5.3
+- Botón 🔄 arriba (al lado de ⚙️): busca la última versión. En la web la aplica al momento (borra la caché y recarga); en el móvil te ofrece descargar la APK nueva.
+
 ## v1.5.2
 - Arreglo: al importar se borraban de deseos los UDM y figuras que se llamaban igual que algo que ya tenías (p. ej. todos los «Goku»). Ahora en Dragon Ball se compara serie + nombre, y solo con lo que trae el archivo.
 - Importar: nueva opción «Solo lo que falta», que añade lo nuevo sin tocar lo que ya tienes ni lo que hayas marcado.
