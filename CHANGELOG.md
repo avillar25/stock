@@ -1,5 +1,9 @@
 # Cambios
 
+## v1.3.0
+- Dragon Ball separado en «🐉 Figuras» y «🔑 UDM» (los llaveros), cada uno con sus «Los que tengo» y «Los que quiero».
+- La pestaña pasa a llamarse «Dragon Ball».
+
 ## v1.2.0
 - LEGO: botón «📄 Desde PDF». Eliges la factura o el pedido en PDF (Amazon, El Corte Inglés, LEGO.com, Miravia…) y la app busca los sets: nº, nombre, tema, precio, fecha, tienda y nº de pedido. Te lo enseña para revisarlo y lo añade (y lo quita de deseos si estaba).
 

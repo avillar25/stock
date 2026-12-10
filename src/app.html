@@ -240,7 +240,7 @@ const KIND = {
 
 /* =================== Estado =================== */
 const ui = { tab: localStorage.getItem('stock-tab') || 'lego', sub: { lego: 'have', dbz: 'have' }, q: { lego: '', dbz: '' }, sort: { lego: 'recent', dbz: 'recent' },
-  lkind: localStorage.getItem('stock-lkind') || 'set', cview: 'cols', kind: 'all', col: null, cf: 'all', cg: 'team', cq: '', rq: '' };
+  kinds: { lego: localStorage.getItem('stock-kind-lego') || localStorage.getItem('stock-lkind') || 'set', dbz: localStorage.getItem('stock-kind-dbz') || 'figura' }, cview: 'cols', kind: 'all', col: null, cf: 'all', cg: 'team', cq: '', rq: '' };
 let COLS_BASE = [];
 const colsAll = () => {
   const custom = Object.entries(Store.get('cols')).map(([id, c]) => ({ ...c, id, custom: true }));
@@ -266,7 +266,7 @@ function renderTabs() {
     dbz: items('dbz', 'have').reduce((a, b) => a + (Number(b.qty) || 1), 0),
     cromos: colsAll().length,
   };
-  const T = [['lego', 'LEGO', 'icons/lego.svg'], ['dbz', '<span class="lf">Figuras </span>Dragon Ball', 'icons/dbz.svg'], ['cromos', 'Cromos', 'icons/cromos.svg']];
+  const T = [['lego', 'LEGO', 'icons/lego.svg'], ['dbz', 'Dragon Ball', 'icons/dbz.svg'], ['cromos', 'Cromos', 'icons/cromos.svg']];
   $('#tabs').innerHTML = T.map(([k, l, ic]) => `<button class="tab ${ui.tab === k ? 'on' : ''}" data-t="${k}"><img src="${ic}" alt="">${l}<span class="n">${counts[k]}</span></button>`).join('');
 }
 $('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; ui.tab = b.dataset.t; ui.col = null; localStorage.setItem('stock-tab', ui.tab); render(); scrollTo(0, 0); };
@@ -279,12 +279,21 @@ function render() {
 }
 
 /* =================== LEGO y Dragon Ball =================== */
-const kindOf = it => it.kind === 'minifig' ? 'minifig' : 'set';
-const iconOf = (sec, it) => sec === 'lego' && kindOf(it) === 'minifig' ? 'icons/minifig.svg' : SECTIONS[sec].icon;
+// Tipos dentro de cada sección (el primero es el de por defecto)
+const KINDS = {
+  lego: [{ k: 'set', l: 'Sets', e: '🧱', one: 'Set', u: ['set', 'sets'], icon: 'icons/lego.svg', q: 'sets' },
+         { k: 'minifig', l: 'Minifiguras', e: '🙂', one: 'Minifigura', u: ['minifigura', 'minifiguras'], icon: 'icons/minifig.svg', q: 'minifiguras' }],
+  dbz: [{ k: 'figura', l: 'Figuras', e: '🐉', one: 'Figura', u: ['figura', 'figuras'], icon: 'icons/dbz.svg', q: 'figuras' },
+        { k: 'udm', l: 'UDM', e: '🔑', one: 'UDM', u: ['UDM', 'UDM'], icon: 'icons/udm.svg', q: 'UDM' }],
+};
+const kindOf = (sec, it) => (KINDS[sec].find(x => x.k === it.kind) || KINDS[sec][0]).k;
+const kindInfo = (sec, k) => KINDS[sec].find(x => x.k === k) || KINDS[sec][0];
+const iconOf = (sec, it) => kindInfo(sec, kindOf(sec, it)).icon;
+const setKind = (sec, k) => { ui.kinds[sec] = k; try { localStorage.setItem('stock-kind-' + sec, k); } catch (e) {} };
 function renderItems(sec) {
   const S = SECTIONS[sec], st = ui.sub[sec];
-  const isMf = sec === 'lego' && ui.lkind === 'minifig';
-  const everything = items(sec), all = sec === 'lego' ? everything.filter(i => kindOf(i) === ui.lkind) : everything, have = all.filter(i => i.status === 'have'), want = all.filter(i => i.status === 'want');
+  const K = kindInfo(sec, ui.kinds[sec]), isMf = sec === 'lego' && K.k === 'minifig';
+  const everything = items(sec), all = everything.filter(i => kindOf(sec, i) === K.k), have = all.filter(i => i.status === 'have'), want = all.filter(i => i.status === 'want');
   let list = st === 'have' ? have : want;
   const q = norm(ui.q[sec]);
   if (q) list = list.filter(it => norm([it.name, it.num, it.theme, it.line, it.brand, it.store, it.notes].join(' ')).includes(q));
@@ -299,18 +308,18 @@ function renderItems(sec) {
   const pcs = l => l.reduce((a, b) => a + (Number(b.pieces) || 0) * (st === 'have' ? (Number(b.qty) || 1) : 1), 0);
   const base = st === 'have' ? have : want;
   const stats = [
-    [units(base), st === 'have' ? (isMf ? (units(base) === 1 ? 'minifigura' : 'minifiguras') : (units(base) === 1 ? S.unit[0] : S.unit[1])) : 'en la lista'],
+    [units(base), st === 'have' ? (units(base) === 1 ? K.u[0] : K.u[1]) : 'en la lista'],
     [eur(money(base)) || '0 €', st === 'have' ? 'gastado' : 'para completarla'],
   ];
   if (sec === 'lego' && pcs(base)) stats.push([pcs(base).toLocaleString('es-ES'), 'piezas']);
-  const kc = k => everything.filter(i => kindOf(i) === k && i.status === st).length;
+  const kc = k => everything.filter(i => kindOf(sec, i) === k && i.status === st).length;
   $('#view').innerHTML = `
-    ${sec === 'lego' ? `<div class="chips" style="margin-bottom:10px"><button class="chip ${ui.lkind === 'set' ? 'on' : ''}" data-lk="set">🧱 Sets · ${kc('set')}</button><button class="chip ${ui.lkind === 'minifig' ? 'on' : ''}" data-lk="minifig">🙂 Minifiguras · ${kc('minifig')}</button></div>` : ''}
+    <div class="chips" style="margin-bottom:10px">${KINDS[sec].map(x => `<button class="chip ${K.k === x.k ? 'on' : ''}" data-lk="${x.k}">${x.e} ${x.l} · ${kc(x.k)}</button>`).join('')}</div>
     <div class="row" style="justify-content:space-between">
       <div class="seg"><button data-s="have" class="${st === 'have' ? 'on' : ''}">Los que tengo<span class="c">${have.length}</span></button><button data-s="want" class="${st === 'want' ? 'on' : ''}">Los que quiero<span class="c">${want.length}</span></button></div>
     </div>
     <div class="tools">
-      <input class="in search" id="q" placeholder="Buscar ${esc(sec === 'lego' ? (isMf ? 'minifiguras' : 'sets') : 'figuras')}…" value="${esc(ui.q[sec])}">
+      <input class="in search" id="q" placeholder="Buscar ${esc(K.q)}…" value="${esc(ui.q[sec])}">
       ${sec === 'lego' ? '<button class="btn" id="pdfBtn" title="Leer una factura o pedido en PDF">📄 Desde PDF</button>' : ''}
       <select class="in" id="sort">
         ${[['recent', 'Recientes'], ['name', 'Nombre'], ['price', 'Precio'], ...(sec === 'lego' && !isMf ? [['num', 'Nº de set']] : []), ...(st === 'have' ? [['date', 'Fecha de compra']] : [])].map(([v, l]) => `<option value="${v}" ${so === v ? 'selected' : ''}>${l}</option>`).join('')}
@@ -322,7 +331,7 @@ function renderItems(sec) {
         ? 'Pásame las facturas o pedidos y te preparo la importación, o añádelos con el botón ＋.'
         : 'Pásame una captura de tu lista de deseos y la cargo, o añádelos con el botón ＋.'}</div>`}`;
   $('#view').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { ui.sub[sec] = b.dataset.s; render(); });
-  $('#view').querySelectorAll('[data-lk]').forEach(b => b.onclick = () => { ui.lkind = b.dataset.lk; localStorage.setItem('stock-lkind', ui.lkind); render(); });
+  $('#view').querySelectorAll('[data-lk]').forEach(b => b.onclick = () => { setKind(sec, b.dataset.lk); render(); });
   const qi = $('#q'); qi.oninput = () => { ui.q[sec] = qi.value; const p = qi.selectionStart; renderItems(sec); const n = $('#q'); n.focus(); n.setSelectionRange(p, p); };
   $('#sort').onchange = e => { ui.sort[sec] = e.target.value; renderItems(sec); };
   const pb = $('#pdfBtn'); if (pb) pb.onclick = () => importPdf();
@@ -361,19 +370,19 @@ function openItem(sec, id) {
 }
 function editItem(sec, id, preset) {
   const S = SECTIONS[sec], isNew = !id;
-  const it = { status: ui.sub[sec], qty: 1, ...(sec === 'lego' ? { kind: ui.lkind } : {}), ...(id ? Store.val(sec, id) : {}), ...(preset || {}) };
+  const it = { status: ui.sub[sec], qty: 1, kind: ui.kinds[sec], ...(id ? Store.val(sec, id) : {}), ...(preset || {}) };
   if (isNew && it.status === 'have' && !it.date) it.date = today();
   let photo = id ? Store.val('img-' + id, 'd') : null, photoChanged = false;
-  const mf = () => sec === 'lego' && it.kind === 'minifig';
-  const fieldsHtml = st => S.fields.filter(f => (!f[4] || f[4] === st) && !(mf() && f[0] === 'pieces')).map(([k, l, type, cls, , ph]) => (l = mf() && k === 'num' ? 'Referencia (opcional)' : mf() && k === 'theme' ? 'Serie / colección' : l,
+  const mf = () => sec === 'lego' && it.kind === 'minifig', udm = () => sec === 'dbz' && it.kind === 'udm';
+  const fieldsHtml = st => S.fields.filter(f => (!f[4] || f[4] === st) && !(mf() && f[0] === 'pieces') && !(udm() && f[0] === 'size')).map(([k, l, type, cls, , ph]) => (l = mf() && k === 'num' ? 'Referencia (opcional)' : mf() && k === 'theme' ? 'Serie / colección' : l,
 
     type === 'checkbox' ? `<label class="${cls}" style="flex-direction:row;align-items:center;gap:8px;color:var(--tx)"><input type="checkbox" name="${k}" ${it[k] ? 'checked' : ''} style="width:20px;height:20px">${esc(l)}</label>` :
     `<label class="${cls}">${esc(l)}${type === 'textarea' ? `<textarea class="in" rows="2" name="${k}">${esc(it[k] || '')}</textarea>`
       : `<input class="in" name="${k}" type="${type === 'number' ? 'text' : type}" ${type === 'number' ? 'inputmode="numeric"' : ''} ${k === 'price' ? 'inputmode="decimal"' : ''} placeholder="${esc(ph || '')}" value="${esc(it[k] || '')}">`}</label>`)).join('');
   modal(`<h3>${isNew ? 'Añadir' : 'Editar'} · ${esc(S.label)}</h3>
-    ${sec === 'lego' ? `<div class="seg" style="margin:0 8px 12px 0"><button type="button" data-kd="set" class="${it.kind !== 'minifig' ? 'on' : ''}">Set</button><button type="button" data-kd="minifig" class="${it.kind === 'minifig' ? 'on' : ''}">Minifigura</button></div>` : ''}<div class="seg" style="margin-bottom:12px"><button type="button" data-st="have" class="${it.status === 'have' ? 'on' : ''}">Lo tengo</button><button type="button" data-st="want" class="${it.status === 'want' ? 'on' : ''}">Lo quiero</button></div>
+    <div class="seg" style="margin:0 8px 12px 0">${KINDS[sec].map(x => `<button type="button" data-kd="${x.k}" class="${kindOf(sec, it) === x.k ? 'on' : ''}">${x.one}</button>`).join('')}</div><div class="seg" style="margin-bottom:12px"><button type="button" data-st="have" class="${it.status === 'have' ? 'on' : ''}">Lo tengo</button><button type="button" data-st="want" class="${it.status === 'want' ? 'on' : ''}">Lo quiero</button></div>
     <form class="frm" id="f">${fieldsHtml(it.status)}</form>
-    <div class="row" style="margin-top:12px"><div class="ph ${photo ? '' : 'dark'}" id="pv" style="width:84px;border-radius:10px;flex:none">${photo ? `<img src="${photo}">` : `<img class="ph0" src="${S.icon}">`}</div>
+    <div class="row" style="margin-top:12px"><div class="ph ${photo ? '' : 'dark'}" id="pv" style="width:84px;border-radius:10px;flex:none">${photo ? `<img src="${photo}">` : `<img class="ph0" src="${iconOf(sec, it)}">`}</div>
       <button class="btn sm" type="button" id="up">📷 Subir foto</button>${photo ? '<button class="btn sm ghost" type="button" id="rm">Quitar foto</button>' : ''}
       ${sec === 'lego' && it.kind !== 'minifig' ? '<span class="muted small">Con el nº de set la foto sale sola.</span>' : ''}</div>
     <div class="acts"><button class="btn ghost" data-a="x">Cancelar</button><button class="btn pri" data-a="ok">Guardar</button></div>`,
@@ -396,8 +405,8 @@ function editItem(sec, id, preset) {
     m.querySelector('[data-a="ok"]').onclick = () => {
       const o = read();
       if (!o.name && !o.num) { toast(sec === 'lego' ? 'Pon al menos el nombre o el nº de set' : 'Pon al menos el nombre'); return; }
-      const keep = { added: it.added || Date.now(), status: it.status, ...(sec === 'lego' ? { kind: it.kind === 'minifig' ? 'minifig' : 'set' } : {}) };
-      if (sec === 'lego' && ui.lkind !== keep.kind) { ui.lkind = keep.kind; localStorage.setItem('stock-lkind', ui.lkind); }
+      const keep = { added: it.added || Date.now(), status: it.status, kind: kindOf(sec, it) };
+      if (ui.kinds[sec] !== keep.kind) setKind(sec, keep.kind);
       const out = { ...keep, ...o };
       const nid = id || uid();
       Store.set(sec, nid, out);
@@ -472,7 +481,7 @@ async function importPdf() {
       if (!n) { toast('No has marcado ninguno'); return; }
       Store.setMany('lego', out);
       let w = 0; if (st === 'have') for (const [id, o] of Object.entries(out)) w += dropFromWishlist('lego', id, o);
-      ui.lkind = 'set'; ui.sub.lego = st; close();
+      setKind('lego', 'set'); ui.sub.lego = st; close();
       toast(`${n} añadido${n > 1 ? 's' : ''}` + (w ? ` · ${w} quitado${w > 1 ? 's' : ''} de deseos` : ''));
     };
   });
