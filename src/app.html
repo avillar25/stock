@@ -587,10 +587,8 @@ function renderCromos() {
   let list = ui.kind === 'all' ? cols : cols.filter(c => (c.kind || 'otra') === ui.kind);
   const tot = cols.reduce((a, c) => { const s = colStats(c); a.h += s.have; a.t += s.total; a.r += s.rep; return a; }, { h: 0, t: 0, r: 0 });
   $('#view').innerHTML = `
-    <div class="row" style="justify-content:space-between;margin-bottom:12px">
-      <div class="seg"><button data-v="cols" class="${ui.cview === 'cols' ? 'on' : ''}">Colecciones<span class="c">${cols.length}</span></button><button data-v="repes" class="${ui.cview === 'repes' ? 'on' : ''}">Repetidos<span class="c">${tot.r}</span></button></div>
-      ${ui.cview === 'cols' && kinds.length > 1 ? `<div class="chips">${['all', ...kinds].map(k => `<button class="chip ${ui.kind === k ? 'on' : ''}" data-k="${k}">${k === 'all' ? 'Todas' : KIND[k].label}</button>`).join('')}</div>` : ''}
-    </div>
+    <div class="chips" style="margin-bottom:10px"><button class="chip ${ui.cview === 'cols' ? 'on' : ''}" data-v="cols">🗂️ Colecciones · ${cols.length}</button><button class="chip ${ui.cview === 'repes' ? 'on' : ''}" data-v="repes">🔁 Repetidos · ${tot.r}</button></div>
+    ${ui.cview === 'cols' && kinds.length > 1 ? `<div class="seg" style="margin-bottom:12px">${['all', ...kinds].map(k => `<button class="${ui.kind === k ? 'on' : ''}" data-k="${k}">${k === 'all' ? 'Todas' : KIND[k].label}</button>`).join('')}</div>` : ''}
     ${ui.cview === 'repes' ? repesHtml(cols) : `
     <div class="stats"><div class="stat"><b>${tot.h.toLocaleString('es-ES')}</b><span>de ${tot.t.toLocaleString('es-ES')} cartas</span></div><div class="stat"><b>${(tot.t - tot.h).toLocaleString('es-ES')}</b><span>faltan</span></div><div class="stat"><b>${tot.r}</b><span>repetidas</span></div></div>
     <div class="posters">${list.map(c => { const s = colStats(c); return `<button class="poster" data-c="${esc(c.id)}">${posterInner(c)}<div class="pname">${esc(c.name)}</div><div class="psub">${esc(c.year || '')} · ${s.have}/${s.total} · ${s.pct}%</div></button>`; }).join('')}

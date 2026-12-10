@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.5.4
+- Cromos: «🗂️ Colecciones» y «🔁 Repetidos» con el mismo estilo de botones que LEGO y Dragon Ball.
+
 ## v1.5.3
 - Botón 🔄 arriba (al lado de ⚙️): busca la última versión. En la web la aplica al momento (borra la caché y recarga); en el móvil te ofrece descargar la APK nueva.
 
