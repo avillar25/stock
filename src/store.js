@@ -1,5 +1,5 @@
 // Stock · capa de datos: guarda todo en este dispositivo y lo sincroniza con tu cuenta de Firebase
-// (la misma cuenta de Puntúa) en users/<uid>/stock/<documento>.
+// (proyecto propio de Stock) en users/<uid>/stock/<documento>.
 // Cada documento es un mapa clave → valor, y cada clave lleva su hora de cambio: si cambias cosas
 // en el móvil y en el PC, al juntarlas gana en cada clave la más reciente (y no se pierde nada).
 (function () {
@@ -147,7 +147,7 @@
     bind($, msg, busy, d.querySelector('form'));
   }
   function showLogin(prefill = '') {
-    screen(`<p>Entra con tu cuenta (la misma de Puntúa) para ver tu colección en cualquier PC o móvil.</p>
+    screen(`<p>Entra con tu cuenta para ver tu colección en cualquier PC o móvil. ¿Primera vez? Pulsa «Crear cuenta».</p>
       <label>Correo<input type="email" id="lEmail" autocomplete="email" inputmode="email"></label>
       <label>Contraseña<input type="password" id="lPass" autocomplete="current-password"></label>
       <button class="btn pri" type="submit" id="lGo">Entrar</button>

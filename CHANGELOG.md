@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.0.1
+- Stock pasa a tener su propio proyecto de Firebase, separado de Puntúa. La primera vez hay que crear la cuenta en Stock (puede ser con el mismo correo).
+
 ## v1.0.0
 - Primera versión de Stock: pestañas LEGO, Figuras Dragon Ball y Cromos.
 - LEGO y Dragon Ball: «Los que tengo» y «Los que quiero», con precio, tienda, fecha, nº de pedido, fotos y totales (gastado, piezas, lo que cuesta la lista de deseos). Botón «Ya lo tengo» para pasar algo de la lista de deseos a la colección.
@@ -7,4 +10,4 @@
 - Cromos: colecciones como carátulas, con lo que llevas hecho. Dentro, marca las cartas que tienes, filtra «Me faltan», agrupa por equipo o por tipo y marca rápido por números (12, 15, 200-210).
 - Repetidos: dentro de cada colección y en un apartado propio con todas tus repetidas. Copiar faltas y repetidas para cambiar.
 - Colecciones incluidas: Adrenalyn XL Liga BBVA 2010-11 (489 cartas) y Adrenalyn XL UEFA Euro 2012 (305 cartas).
-- Se entra con la misma cuenta que Puntúa y se ve igual en el PC y en el móvil. Copia de seguridad e importación desde Ajustes.
+- Se entra con tu cuenta y se ve igual en el PC y en el móvil. Copia de seguridad e importación desde Ajustes.

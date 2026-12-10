@@ -1,10 +1,9 @@
-// Configuración pública de Firebase (la misma cuenta que Puntúa; no es secreta: la seguridad está en firestore.rules)
-// Los datos de Stock van en users/<tu uid>/stock/…, separados de los de Puntúa.
+// Configuración pública del proyecto de Firebase de Stock (no es secreta: la seguridad está en firestore.rules)
 window.FIREBASE_CONFIG = {
-  apiKey: "AIzaSyBzpyYXRa4JGIH7x8o4J9qV4-R8Ni3FTIg",
-  authDomain: "puntua-6f619.firebaseapp.com",
-  projectId: "puntua-6f619",
-  storageBucket: "puntua-6f619.firebasestorage.app",
-  messagingSenderId: "693175779298",
-  appId: "1:693175779298:web:470ed117d53a4d9c2cc3bb"
+  apiKey: "AIzaSyDNOElpzqGbPqHY4PhY9mQhfMB5Th4EUtM",
+  authDomain: "stock-41a76.firebaseapp.com",
+  projectId: "stock-41a76",
+  storageBucket: "stock-41a76.firebasestorage.app",
+  messagingSenderId: "585133745373",
+  appId: "1:585133745373:web:6b7a9caf63610f59f62734"
 };

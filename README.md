@@ -4,7 +4,7 @@ Tu colección en un solo sitio: **LEGO**, **figuras de Dragon Ball** y **cromos*
 
 - **Web:** https://avillar25.github.io/stock (se puede instalar como app desde Chrome o Edge).
 - **Android:** descarga el APK de la última versión en **Releases**.
-- Entras con tu cuenta (la misma de Puntúa) y ves lo mismo en cualquier PC o móvil. Tus datos no están en este repositorio: viven en tu cuenta.
+- Entras con tu cuenta de Stock (proyecto de Firebase propio, separado de Puntúa) y ves lo mismo en cualquier PC o móvil. Tus datos no están en este repositorio: viven en tu cuenta.
 
 ## Qué hace
 
@@ -14,7 +14,7 @@ Tu colección en un solo sitio: **LEGO**, **figuras de Dragon Ball** y **cromos*
 ## Estructura
 
 - `src/app.html`: la app (HTML, CSS y JavaScript).
-- `src/store.js`: guarda los datos en el dispositivo y los sincroniza con tu cuenta de Firebase.
+- `src/store.js`: guarda los datos en el dispositivo y los sincroniza con tu cuenta de Firebase (proyecto `stock-41a76`).
 - `src/icons/`: iconos de las pestañas (se pueden cambiar por fotos).
 - `catalog/colecciones.json` y `catalog/cromos/`: colecciones de cromos y sus listados (`número|nombre|equipo|tipo`).
 - `scripts/build-web.py`: genera `www/` a partir de `src/` y `catalog/`.
