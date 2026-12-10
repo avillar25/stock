@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.2.0
+- LEGO: botón «📄 Desde PDF». Eliges la factura o el pedido en PDF (Amazon, El Corte Inglés, LEGO.com, Miravia…) y la app busca los sets: nº, nombre, tema, precio, fecha, tienda y nº de pedido. Te lo enseña para revisarlo y lo añade (y lo quita de deseos si estaba).
+
 ## v1.1.0
 - LEGO separado en «🧱 Sets» y «🙂 Minifiguras», cada uno con sus «Los que tengo» y «Los que quiero» y sus totales.
 - Al añadir algo de LEGO eliges si es un set o una minifigura.

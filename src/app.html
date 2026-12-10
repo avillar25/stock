@@ -118,7 +118,9 @@ main{max-width:1200px;margin:0 auto;padding:14px 14px calc(90px + env(safe-area-
 .frm{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .frm label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mut)}
 .frm label.w{grid-column:1/-1}
-.frm .in{color:var(--tx);font-size:15px}
+.frm .in{color:var(--tx);font-size:15px;width:100%;min-width:0}
+.frm label{min-width:0}
+.md .in{max-width:100%;box-sizing:border-box}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
 .acts .l{margin-right:auto}
 .det{display:flex;gap:14px;flex-wrap:wrap}
@@ -159,6 +161,7 @@ a{color:var(--acc2)}
 <script src="version.js"></script>
 <script src="firebase-config.js"></script>
 <script src="store.js"></script>
+<script src="pdfimport.js"></script>
 <script>
 'use strict';
 /* =================== Utilidades =================== */
@@ -308,6 +311,7 @@ function renderItems(sec) {
     </div>
     <div class="tools">
       <input class="in search" id="q" placeholder="Buscar ${esc(sec === 'lego' ? (isMf ? 'minifiguras' : 'sets') : 'figuras')}…" value="${esc(ui.q[sec])}">
+      ${sec === 'lego' ? '<button class="btn" id="pdfBtn" title="Leer una factura o pedido en PDF">📄 Desde PDF</button>' : ''}
       <select class="in" id="sort">
         ${[['recent', 'Recientes'], ['name', 'Nombre'], ['price', 'Precio'], ...(sec === 'lego' && !isMf ? [['num', 'Nº de set']] : []), ...(st === 'have' ? [['date', 'Fecha de compra']] : [])].map(([v, l]) => `<option value="${v}" ${so === v ? 'selected' : ''}>${l}</option>`).join('')}
       </select>
@@ -321,6 +325,7 @@ function renderItems(sec) {
   $('#view').querySelectorAll('[data-lk]').forEach(b => b.onclick = () => { ui.lkind = b.dataset.lk; localStorage.setItem('stock-lkind', ui.lkind); render(); });
   const qi = $('#q'); qi.oninput = () => { ui.q[sec] = qi.value; const p = qi.selectionStart; renderItems(sec); const n = $('#q'); n.focus(); n.setSelectionRange(p, p); };
   $('#sort').onchange = e => { ui.sort[sec] = e.target.value; renderItems(sec); };
+  const pb = $('#pdfBtn'); if (pb) pb.onclick = () => importPdf();
   $('#view').querySelectorAll('[data-id]').forEach(b => b.onclick = () => openItem(sec, b.dataset.id));
 }
 function phFail(im, icon) { const p = im.parentNode; if (!p) return; p.classList.add('dark'); im.replaceWith(Object.assign(document.createElement('img'), { src: icon, className: 'ph0' })); }
@@ -418,6 +423,60 @@ function sweepWishlist() {   // tras importar: limpia de deseos lo que ya tienes
   return n;
 }
 $('#fab').onclick = () => editItem(ui.tab);
+
+/* =================== Leer compras desde un PDF =================== */
+async function importPdf() {
+  const f = await pickFile('application/pdf,.pdf'); if (!f) return;
+  toast('Leyendo el PDF…');
+  let r; try { r = await StockPDF.parse(f); } catch (e) { toast('No se pudo leer el PDF: ' + e.message); return; }
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const all = items('lego');
+  const byNum = n => all.filter(i => String(i.num || '').replace(/-1$/, '') === n);
+  const rows = r.items.map(it => {
+    const ex = byNum(it.num), wish = ex.find(i => i.status === 'want'), have = ex.find(i => i.status === 'have');
+    return { ...it, name: (wish && wish.name) || (have && have.name) || it.name, theme: (wish && wish.theme) || it.theme || '', pieces: (wish && wish.pieces) || '', have: !!have, wish: !!wish, on: !have };
+  });
+  if (!rows.length) {
+    modal(`<h3>No he encontrado sets</h3><p class="muted">En «${esc(f.name)}» no hay números de set de LEGO que pueda reconocer${r.lines ? '' : ' (el PDF no tiene texto: parece una imagen escaneada)'}. Puedes añadirlos a mano con ＋ o pasármelo y lo cargo yo.</p><div class="acts"><button class="btn pri" data-x>Vale</button></div>`, (m, close) => m.querySelector('[data-x]').onclick = close);
+    return;
+  }
+  modal(`<h3>📄 ${esc(f.name)}</h3>
+    <p class="muted small" style="margin-top:-6px">Revisa lo que he encontrado y corrige lo que haga falta.</p>
+    <div class="frm" style="margin-bottom:10px">
+      <label>Tienda<input class="in" id="pStore" value="${esc(r.store)}"></label>
+      <label>Nº de pedido<input class="in" id="pOrder" value="${esc(r.order)}"></label>
+      <label class="w">Añadir a<select class="in" id="pSt"><option value="have">Los que tengo</option><option value="want">Los que quiero</option></select></label>
+    </div>
+    <div id="pRows" style="display:grid;gap:8px">${rows.map((it, i) => `
+      <div style="border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:6px;${it.have ? 'opacity:.7' : ''}">
+        <label class="row" style="gap:8px"><input type="checkbox" data-i="${i}" ${it.on ? 'checked' : ''} style="width:20px;height:20px"><b>#${esc(it.num)}</b>
+          ${it.have ? '<span class="small" style="color:var(--acc2)">Ya lo tienes</span>' : it.wish ? '<span class="small" style="color:var(--ok)">Estaba en deseos</span>' : ''}</label>
+        <input class="in" data-n="${i}" value="${esc(it.name)}" placeholder="Nombre">
+        <div class="row"><input class="in" data-p="${i}" value="${esc(it.price)}" placeholder="Precio €" inputmode="decimal" style="flex:1;min-width:90px"><input class="in" type="date" data-d="${i}" value="${esc(it.date)}" style="flex:1;min-width:140px"></div>
+      </div>`).join('')}</div>
+    <div class="acts"><button class="btn ghost" data-a="x">Cancelar</button><button class="btn pri" data-a="ok">Añadir</button></div>`,
+  (m, close) => {
+    m.querySelector('[data-a="x"]').onclick = close;
+    m.querySelector('[data-a="ok"]').onclick = () => {
+      const st = m.querySelector('#pSt').value, store = m.querySelector('#pStore').value.trim(), order = m.querySelector('#pOrder').value.trim();
+      const out = {}; let n = 0, now = Date.now();
+      rows.forEach((it, i) => {
+        if (!m.querySelector(`[data-i="${i}"]`).checked) return;
+        const o = { status: st, kind: 'set', num: it.num, name: m.querySelector(`[data-n="${i}"]`).value.trim() || 'Set ' + it.num, added: now - n,
+          url: 'https://www.lego.com/es-es/product/' + it.num };
+        const pr = m.querySelector(`[data-p="${i}"]`).value.trim(), d = m.querySelector(`[data-d="${i}"]`).value;
+        if (pr) o.price = pr; if (it.theme) o.theme = it.theme; if (it.pieces) o.pieces = it.pieces;
+        if (st === 'have') { o.qty = '1'; if (d) o.date = d; if (store) o.store = store; if (order) o.order = order; }
+        out[uid()] = o; n++;
+      });
+      if (!n) { toast('No has marcado ninguno'); return; }
+      Store.setMany('lego', out);
+      let w = 0; if (st === 'have') for (const [id, o] of Object.entries(out)) w += dropFromWishlist('lego', id, o);
+      ui.lkind = 'set'; ui.sub.lego = st; close();
+      toast(`${n} añadido${n > 1 ? 's' : ''}` + (w ? ` · ${w} quitado${w > 1 ? 's' : ''} de deseos` : ''));
+    };
+  });
+}
 
 /* =================== Cromos =================== */
 function posterInner(c, big) {

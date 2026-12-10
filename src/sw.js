@@ -1,6 +1,6 @@
 // Stock · caché para abrir la web sin conexión
 const C = 'stock-__VERSION__';
-const CORE = ['./', 'index.html', 'colecciones.json', 'version.js', 'firebase-config.js', 'store.js', 'manifest.webmanifest', 'icon-192.png', 'icons/lego.svg', 'icons/dbz.svg', 'icons/cromos.svg', 'icons/minifig.svg'];
+const CORE = ['./', 'index.html', 'colecciones.json', 'version.js', 'firebase-config.js', 'store.js', 'manifest.webmanifest', 'icon-192.png', 'icons/lego.svg', 'icons/dbz.svg', 'icons/cromos.svg', 'icons/minifig.svg', 'pdfimport.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('stock-') && k !== C && k !== 'stock-img').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
