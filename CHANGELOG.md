@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.0.2
+- Cuando añades algo a «Los que tengo» (a mano o importando) y estaba en «Los que quiero», se quita solo de la lista de deseos. En LEGO se reconoce por el nº de set; en las figuras, por el nombre.
+
 ## v1.0.1
 - Stock pasa a tener su propio proyecto de Firebase, separado de Puntúa. La primera vez hay que crear la cuenta en Stock (puede ser con el mismo correo).
 

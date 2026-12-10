@@ -380,12 +380,26 @@ function editItem(sec, id, preset) {
       const out = { ...keep, ...o };
       const nid = id || uid();
       Store.set(sec, nid, out);
+      if (out.status === 'have') dropFromWishlist(sec, nid, out);
       if (photoChanged) Store.setMany('img-' + nid, { d: photo });
       if (ui.sub[sec] !== out.status) ui.sub[sec] = out.status;
       close(); toast(isNew ? 'Añadido' : 'Guardado');
     };
     if (isNew) setTimeout(() => m.querySelector('input[name]').focus(), 60);
   });
+}
+// Al tener algo que estaba en la lista de deseos (mismo nº de set, o mismo nombre en figuras), se quita de deseos
+const wishKey = (sec, it) => sec === 'lego' && it.num ? 'n:' + String(it.num).trim().replace(/-1$/, '') : 't:' + norm(it.name).replace(/[^a-z0-9]/g, '');
+function dropFromWishlist(sec, keepId, it) {
+  const k = wishKey(sec, it); if (!k || k === 't:') return 0;
+  const gone = items(sec, 'want').filter(w => w.id !== keepId && wishKey(sec, w) === k);
+  if (gone.length) { Store.setMany(sec, Object.fromEntries(gone.map(w => [w.id, null]))); toast(`«${SECTIONS[sec].title(gone[0])}» quitado de la lista de deseos`); }
+  return gone.length;
+}
+function sweepWishlist() {   // tras importar: limpia de deseos lo que ya tienes
+  let n = 0;
+  for (const sec of ['lego', 'dbz']) for (const it of items(sec, 'have')) n += dropFromWishlist(sec, it.id, it);
+  return n;
 }
 $('#fab').onclick = () => editItem(ui.tab);
 
@@ -612,7 +626,7 @@ $('#btnSettings').onclick = () => {
         const data = JSON.parse(await f.text());
         const n = Object.values(data.docs || {}).reduce((a, v) => a + Object.keys(v || {}).length, 0);
         if (!(await confirmBox(`Importar ${n} elemento${n === 1 ? '' : 's'} de «${esc(f.name)}»? Se añaden a lo que ya tienes (si algo ya existe, se actualiza).`, 'Importar'))) return;
-        Store.importAll(data, 'merge'); close(); toast('Importado');
+        Store.importAll(data, 'merge'); close(); const sw = sweepWishlist(); toast(sw ? `Importado · ${sw} quitado${sw > 1 ? 's' : ''} de la lista de deseos` : 'Importado');
       } catch (err) { toast('No se pudo leer: ' + err.message); }
     }
     if (k === 'unhide') { Store.setMany('colhide', Object.fromEntries(hidden.map(h => [h, null]))); close(); }
