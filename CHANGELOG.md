@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.5.0
+- UDM · Lista completa en 4 fases: ○ me falta, ● lo tengo, 🧾 confirmado por pedido y ✅ confirmado físicamente. Tocando un UDM pasa a la fase siguiente; barra de progreso y filtro por fase. En la ficha, botones «Confirmado por pedido» y «Lo he visto en casa».
+
 ## v1.4.1
 - La versión se ve al lado del nombre (arriba) y, si hay una más nueva, sale un aviso: en la web con un botón «Actualizar» y en el móvil con el enlace a la APK.
 

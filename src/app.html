@@ -103,6 +103,11 @@ main{max-width:1200px;margin:0 auto;padding:14px 14px calc(90px + env(safe-area-
 .ct.own{border-color:rgba(62,207,116,.55);background:linear-gradient(90deg,rgba(62,207,116,.13),var(--s1) 70%)}
 .ct.own .no{background:var(--ok);color:#05200f}
 .ct.wantt{border-color:rgba(229,160,13,.55)}
+.ct.ph1{border-color:rgba(62,207,116,.45)}.ct.ph1 .no{background:rgba(62,207,116,.25);color:var(--ok)}
+.ct.ph2{border-color:rgba(76,141,255,.6);background:linear-gradient(90deg,rgba(76,141,255,.14),var(--s1) 70%)}.ct.ph2 .no{background:var(--blue);color:#fff}
+.ct.ph3{border-color:rgba(62,207,116,.7);background:linear-gradient(90deg,rgba(62,207,116,.18),var(--s1) 70%)}.ct.ph3 .no{background:var(--ok);color:#05200f}
+.phbar{display:flex;height:8px;border-radius:8px;overflow:hidden;background:var(--s2);margin:12px 0 0}
+.phbar i{display:block;height:100%}.phbar .p1{background:rgba(62,207,116,.45)}.phbar .p2{background:var(--blue)}.phbar .p3{background:var(--ok)}
 .ct.wantt .no{background:rgba(229,160,13,.25);color:var(--acc2)}
 .ct .ty{display:inline-block;font-size:10px;font-weight:800;border-radius:4px;padding:0 5px;margin-left:4px;background:var(--s3);color:var(--tx);vertical-align:1px}
 .ct .rp{flex:none;display:flex;align-items:center;gap:2px}
@@ -344,24 +349,46 @@ function renderItems(sec) {
   const pb = $('#pdfBtn'); if (pb) pb.onclick = () => importPdf();
   $('#view').querySelectorAll('[data-id]').forEach(b => b.onclick = () => openItem(sec, b.dataset.id));
 }
+// Fases de un UDM: 0 me falta · 1 lo tengo · 2 confirmado por pedido · 3 confirmado físicamente
+const PHASES = [
+  { k: 'falta', l: 'Me faltan', one: 'Me falta', e: '○' },
+  { k: 'tengo', l: 'Los tengo', one: 'Lo tengo', e: '●' },
+  { k: 'pedido', l: 'Por pedido', one: 'Confirmado por pedido', e: '🧾' },
+  { k: 'fisico', l: 'Físicamente', one: 'Confirmado físicamente', e: '✅' },
+];
+const phaseOf = it => it.status !== 'have' ? 0 : it.conf === 'fisico' ? 3 : it.conf === 'pedido' ? 2 : 1;
+function setPhase(sec, id, ph) {
+  const it = Store.val(sec, id); if (!it) return;
+  const o = { ...it };
+  if (ph === 0) { o.status = it.wish ? 'want' : (it.status === 'have' ? 'none' : it.status); delete o.conf; }
+  else { o.status = 'have'; if (ph === 1) delete o.conf; else o.conf = ph === 2 ? 'pedido' : 'fisico'; }
+  Store.set(sec, id, o);
+}
 function renderUdmList() {
   const all = items('dbz').filter(i => kindOf('dbz', i) === 'udm');
   const f = ui.udmF || 'all', q = norm(ui.q.dbz);
-  const cnt = { all: all.length, have: all.filter(i => i.status === 'have').length, want: all.filter(i => i.status === 'want').length, none: all.filter(i => i.status === 'none').length };
-  let list = all.filter(i => (f === 'all' || i.status === f) && (!q || norm([i.name, i.line, i.notes].join(' ')).includes(q))).sort(udmCmp);
+  const cnt = { all: all.length, have: all.filter(i => i.status === 'have').length, want: all.filter(i => i.status === 'want').length };
+  const pc = [0, 1, 2, 3].map(p => all.filter(i => phaseOf(i) === p).length);
+  let list = all.filter(i => (f === 'all' || PHASES[phaseOf(i)].k === f) && (!q || norm([i.name, i.line, i.notes].join(' ')).includes(q))).sort(udmCmp);
   const groups = new Map();
   for (const it of list) { const k = it.line || 'Sin serie'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); }
-  const tile = it => `<div class="ct ${it.status === 'have' ? 'own' : it.status === 'want' ? 'wantt' : ''}" data-u="${esc(it.id)}" role="button" tabindex="0">
-    <span class="no">${esc(it.pos || '·')}</span><span class="cn"><b>${esc(it.name)}</b><span>${it.status === 'have' ? 'Lo tengo' : it.status === 'want' ? (it.wish === 'puede' ? 'Quizá' : 'Lo quiero') : 'No lo busco'}</span></span>
+  const sub = it => { const p = phaseOf(it); return p ? PHASES[p].e + ' ' + PHASES[p].one : (it.status === 'want' ? (it.wish === 'puede' ? 'Me falta · quizá' : 'Me falta · lo quiero') : 'Me falta · no lo busco'); };
+  const tile = it => `<div class="ct ph${phaseOf(it)} ${it.status === 'want' ? 'wantt' : ''}" data-u="${esc(it.id)}" role="button" tabindex="0">
+    <span class="no">${esc(it.pos || '·')}</span><span class="cn"><b>${esc(it.name)}</b><span>${sub(it)}</span></span>
     <span class="rp"><button data-more title="Ver ficha">⋯</button></span></div>`;
   let html = '';
-  for (const [k, l] of groups) html += `<div class="ghd"><span>${esc(k)}</span><span>${l.filter(i => i.status === 'have').length}/${l.length}</span></div>` + l.map(tile).join('');
+  for (const [k, l] of groups) {
+    const c = [1, 2, 3].map(p => l.filter(i => phaseOf(i) === p).length);
+    html += `<div class="ghd"><span>${esc(k)}</span><span title="tengo · por pedido · físicamente">${c[0] + c[1] + c[2]}/${l.length}${c[1] ? ' · 🧾' + c[1] : ''}${c[2] ? ' · ✅' + c[2] : ''}</span></div>` + l.map(tile).join('');
+  }
+  const tot = all.length || 1, w = n => (n * 100 / tot).toFixed(2) + '%';
   $('#view').innerHTML = `
     <div class="chips" style="margin-bottom:10px">${KINDS.dbz.map(x => `<button class="chip ${x.k === 'udm' ? 'on' : ''}" data-lk="${x.k}">${x.e} ${x.l} · ${items('dbz').filter(i => kindOf('dbz', i) === x.k && i.status === 'have').length}</button>`).join('')}</div>
     <div class="row"><div class="seg"><button data-s="have">Los que tengo<span class="c">${cnt.have}</span></button><button data-s="want">Los que quiero<span class="c">${cnt.want}</span></button><button data-s="all" class="on">Lista completa<span class="c">${cnt.all}</span></button></div></div>
-    <div class="tools"><input class="in search" id="q" placeholder="Buscar personaje o serie…" value="${esc(ui.q.dbz)}"></div>
-    <div class="chips" style="margin-bottom:10px">${[['all', 'Todos'], ['have', 'Los tengo'], ['want', 'Los quiero'], ['none', 'No los busco']].map(([k, l]) => `<button class="chip ${f === k ? 'on' : ''}" data-uf="${k}">${l} · ${cnt[k]}</button>`).join('')}</div>
-    <p class="muted small" style="margin:0 0 8px">Toca un UDM para marcarlo como que lo tienes (o desmarcarlo). Con ⋯ abres su ficha.</p>
+    <div class="phbar" title="Me faltan · Los tengo · Por pedido · Físicamente"><i class="p1" style="width:${w(pc[1])}"></i><i class="p2" style="width:${w(pc[2])}"></i><i class="p3" style="width:${w(pc[3])}"></i></div>
+    <div class="tools" style="margin-top:6px"><input class="in search" id="q" placeholder="Buscar personaje o serie…" value="${esc(ui.q.dbz)}"></div>
+    <div class="chips" style="margin-bottom:10px"><button class="chip ${f === 'all' ? 'on' : ''}" data-uf="all">Todos · ${all.length}</button>${PHASES.map((p, i) => `<button class="chip ${f === p.k ? 'on' : ''}" data-uf="${p.k}">${p.e} ${p.l} · ${pc[i]}</button>`).join('')}</div>
+    <p class="muted small" style="margin:0 0 8px">Toca un UDM para pasarlo a la fase siguiente: ○ me falta → ● lo tengo → 🧾 confirmado por pedido → ✅ confirmado físicamente → ○. Con ⋯ abres su ficha.</p>
     <div class="cgrid" id="ugrid">${html || '<div class="empty" style="grid-column:1/-1">Nada que mostrar</div>'}</div>`;
   $('#view').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { ui.sub.dbz = b.dataset.s; render(); });
   $('#view').querySelectorAll('[data-lk]').forEach(b => b.onclick = () => { setKind('dbz', b.dataset.lk); if (b.dataset.lk !== 'udm') ui.sub.dbz = 'have'; render(); });
@@ -371,8 +398,7 @@ function renderUdmList() {
     const t = e.target.closest('[data-u]'); if (!t) return;
     const id = t.dataset.u, it = Store.val('dbz', id); if (!it) return;
     if (e.target.closest('[data-more]')) { openItem('dbz', id); return; }
-    const nx = it.status === 'have' ? (it.wish ? 'want' : 'none') : 'have';
-    Store.set('dbz', id, { ...it, status: nx, ...(nx === 'have' && !it.date ? {} : {}) });
+    setPhase('dbz', id, (phaseOf(it) + 1) % 4);
   };
 }
 function phFail(im, icon) { const p = im.parentNode; if (!p) return; p.classList.add('dark'); im.replaceWith(Object.assign(document.createElement('img'), { src: icon, className: 'ph0' })); }
@@ -394,8 +420,9 @@ function openItem(sec, id) {
   }).join('');
   modal(`<h3>${esc(S.title(it))}</h3>
     <div class="det"><div class="ph ${src ? '' : 'dark'}">${src ? `<img src="${esc(src)}" alt="" onerror="phFail(this,'${S.icon}')">` : `<img class="ph0" src="${S.icon}" alt="">`}</div>
-    <div class="kv">${rows || '<span>Sin más datos</span><div></div>'}<span>Estado</span><div>${it.status === 'have' ? 'Lo tengo' : it.status === 'none' ? 'Ni lo tengo ni lo busco' : it.wish === 'puede' ? 'Quizá lo quiero' : 'Lo quiero'}</div></div></div>
+    <div class="kv">${rows || '<span>Sin más datos</span><div></div>'}${it.kind === 'udm' && it.status === 'have' ? `<span>Confirmado</span><div>${it.conf === 'fisico' ? '✅ Físicamente' : it.conf === 'pedido' ? '🧾 Por pedido' : 'Todavía no'}</div>` : ''}<span>Estado</span><div>${it.status === 'have' ? 'Lo tengo' : it.status === 'none' ? 'Ni lo tengo ni lo busco' : it.wish === 'puede' ? 'Quizá lo quiero' : 'Lo quiero'}</div></div></div>
     <div class="acts"><button class="btn red l" data-a="del">Borrar</button>
+      ${it.kind === 'udm' && it.status === 'have' && it.conf !== 'pedido' ? '<button class="btn" data-a="cp">🧾 Confirmado por pedido</button>' : ''}${it.kind === 'udm' && it.status === 'have' && it.conf !== 'fisico' ? '<button class="btn" data-a="cf">✅ Lo he visto en casa</button>' : ''}
       ${it.status !== 'have' ? '<button class="btn pri" data-a="got">✓ Ya lo tengo</button>' : ''}${it.status !== 'want' ? '<button class="btn ghost" data-a="towant">Pasar a deseos</button>' : ''}
       <button class="btn" data-a="edit">Editar</button></div>`,
   (m, close) => m.querySelector('.acts').onclick = async e => {
@@ -403,6 +430,7 @@ function openItem(sec, id) {
     if (a.dataset.a === 'edit') { close(); editItem(sec, id); }
     if (a.dataset.a === 'del') { if (await confirmBox(`¿Borrar «${esc(S.title(it))}»?`, 'Borrar', 'red')) { Store.set(sec, id, null); Store.setMany('img-' + id, { d: null }); close(); toast('Borrado'); } }
     if (a.dataset.a === 'got') { close(); editItem(sec, id, { status: 'have', date: today(), qty: 1 }); }
+    if (a.dataset.a === 'cp' || a.dataset.a === 'cf') { setPhase(sec, id, a.dataset.a === 'cp' ? 2 : 3); close(); toast('Confirmado'); return; }
     if (a.dataset.a === 'towant') { Store.set(sec, id, { ...Store.val(sec, id), status: 'want' }); close(); toast('Movido a la lista de deseos'); }
   });
 }
