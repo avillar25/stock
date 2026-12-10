@@ -150,7 +150,7 @@ a{color:var(--acc2)}
 <body>
 <header class="top">
   <div class="bar">
-    <div class="brand"><img src="icon-192.png" alt="">Stock</div>
+    <div class="brand"><img src="icon-192.png" alt="">Stock <span id="ver" class="small muted" style="font-weight:500"></span></div>
     <span class="sp"></span>
     <span id="syncDot" class="sync off" title=""></span>
     <button class="icobtn" id="btnSettings" title="Ajustes">⚙️</button>
@@ -357,7 +357,7 @@ function renderUdmList() {
   let html = '';
   for (const [k, l] of groups) html += `<div class="ghd"><span>${esc(k)}</span><span>${l.filter(i => i.status === 'have').length}/${l.length}</span></div>` + l.map(tile).join('');
   $('#view').innerHTML = `
-    <div class="chips" style="margin-bottom:10px">${KINDS.dbz.map(x => `<button class="chip ${x.k === 'udm' ? 'on' : ''}" data-lk="${x.k}">${x.e} ${x.l}</button>`).join('')}</div>
+    <div class="chips" style="margin-bottom:10px">${KINDS.dbz.map(x => `<button class="chip ${x.k === 'udm' ? 'on' : ''}" data-lk="${x.k}">${x.e} ${x.l} · ${items('dbz').filter(i => kindOf('dbz', i) === x.k && i.status === 'have').length}</button>`).join('')}</div>
     <div class="row"><div class="seg"><button data-s="have">Los que tengo<span class="c">${cnt.have}</span></button><button data-s="want">Los que quiero<span class="c">${cnt.want}</span></button><button data-s="all" class="on">Lista completa<span class="c">${cnt.all}</span></button></div></div>
     <div class="tools"><input class="in search" id="q" placeholder="Buscar personaje o serie…" value="${esc(ui.q.dbz)}"></div>
     <div class="chips" style="margin-bottom:10px">${[['all', 'Todos'], ['have', 'Los tengo'], ['want', 'Los quiero'], ['none', 'No los busco']].map(([k, l]) => `<button class="chip ${f === k ? 'on' : ''}" data-uf="${k}">${l} · ${cnt[k]}</button>`).join('')}</div>
@@ -765,6 +765,32 @@ fetch('colecciones.json', { cache: 'no-cache' }).then(r => r.json()).catch(() =>
   render();
 });
 if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname !== 'localhost') navigator.serviceWorker.register('sw.js');
+
+/* =================== Aviso de versión nueva =================== */
+$('#ver').textContent = 'v' + (window.STOCK_VERSION || '');
+const vnum = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
+const newer = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+async function checkUpdate() {
+  try {
+    const url = (Store.inApp ? 'https://avillar25.github.io/stock/' : '') + 'version.js?t=' + Date.now();
+    const txt = await (await fetch(url, { cache: 'no-store' })).text();
+    const m = txt.match(/STOCK_VERSION="([\d.]+)"/); if (!m || !newer(m[1], window.STOCK_VERSION)) return;
+    if (document.getElementById('updBar')) return;
+    const bar = document.createElement('div'); bar.id = 'updBar';
+    bar.style.cssText = 'position:sticky;top:0;z-index:70;background:var(--acc);color:#1b1300;padding:10px 14px;font-weight:700;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap';
+    bar.innerHTML = Store.inApp
+      ? `Hay una versión nueva de Stock (v${m[1]}). <a href="https://github.com/avillar25/stock/releases/latest/download/stock.apk" style="color:#1b1300;text-decoration:underline">Descargar la APK</a>`
+      : `Hay una versión nueva de Stock (v${m[1]}). <button class="btn sm" id="updGo" style="background:#1b1300;color:#fff">Actualizar</button>`;
+    document.body.prepend(bar);
+    const go = document.getElementById('updGo');
+    if (go) go.onclick = async () => {
+      try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (e) {}
+      location.reload();
+    };
+  } catch (e) {}
+}
+setTimeout(checkUpdate, 2500);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 </script>
 </body>
 </html>

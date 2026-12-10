@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.4.1
+- La versión se ve al lado del nombre (arriba) y, si hay una más nueva, sale un aviso: en la web con un botón «Actualizar» y en el móvil con el enlace a la APK.
+
 ## v1.4.0
 - UDM: nueva «Lista completa» por series y sets (como tu Excel): toca un UDM para marcar que lo tienes; filtros Todos / Los tengo / Los quiero / No los busco.
 - Los UDM pueden quedar como «Ni lo busco» y los deseos como «Quizá».
