@@ -55,6 +55,7 @@ main{max-width:1200px;margin:0 auto;padding:14px 14px calc(90px + env(safe-area-
 .item .nm{font-weight:650;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .item .mt{font-size:12px;color:var(--mut)}
 .item .pr{margin-top:auto;padding-top:4px;font-weight:700;color:var(--acc2)}
+.gift{color:#ff9bd1}
 .empty{border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--mut)}
 .empty b{color:var(--tx);display:block;margin-bottom:6px;font-size:16px}
 .fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;background:var(--acc);color:#1b1300;border:0;border-radius:16px;padding:14px 18px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.45)}
@@ -208,7 +209,7 @@ const SECTIONS = {
     fields: [
       ['num', 'Nº de set', 'text', ''], ['name', 'Nombre', 'text', 'w'], ['theme', 'Tema', 'text', ''], ['pieces', 'Piezas', 'number', ''],
       ['price', 'Precio (€)', 'text', ''], ['qty', 'Unidades', 'number', '', 'have'], ['date', 'Fecha de compra', 'date', '', 'have'],
-      ['store', 'Tienda', 'text', '', 'have'], ['order', 'Nº de pedido / factura', 'text', 'w', 'have'],
+      ['store', 'Tienda', 'text', '', 'have'], ['order', 'Nº de pedido / factura', 'text', 'w', 'have'], ['gift', '🎁 Me vino de regalo (0 €)', 'checkbox', 'w', 'have'],
       ['url', 'Enlace (lego.com…)', 'url', 'w'], ['img', 'Foto (URL)', 'url', 'w'], ['notes', 'Notas', 'textarea', 'w'],
     ],
     title: it => it.name || (it.num ? 'Set ' + it.num : 'Sin nombre'),
@@ -220,7 +221,7 @@ const SECTIONS = {
     fields: [
       ['name', 'Figura / personaje', 'text', 'w'], ['line', 'Línea / serie', 'text', '', null, 'S.H.Figuarts, Ichiban Kuji…'], ['brand', 'Marca', 'text', '', null, 'Bandai, Banpresto…'],
       ['size', 'Altura (cm)', 'text', ''], ['price', 'Precio (€)', 'text', ''], ['qty', 'Unidades', 'number', '', 'have'],
-      ['date', 'Fecha de compra', 'date', '', 'have'], ['store', 'Tienda', 'text', '', 'have'], ['order', 'Nº de pedido / factura', 'text', '', 'have'],
+      ['date', 'Fecha de compra', 'date', '', 'have'], ['store', 'Tienda', 'text', '', 'have'], ['order', 'Nº de pedido / factura', 'text', '', 'have'], ['gift', '🎁 Me vino de regalo (0 €)', 'checkbox', 'w', 'have'],
       ['url', 'Enlace', 'url', 'w'], ['img', 'Foto (URL)', 'url', 'w'], ['notes', 'Notas', 'textarea', 'w'],
     ],
     title: it => it.name || 'Sin nombre',
@@ -288,7 +289,7 @@ function renderItems(sec) {
     : so === 'date' ? String(b.date || '').localeCompare(String(a.date || ''))
     : (b.added || 0) - (a.added || 0));
   const units = l => l.reduce((a, b) => a + (st === 'have' ? (Number(b.qty) || 1) : 1), 0);
-  const money = l => l.reduce((a, b) => a + (num(b.price) || 0) * (st === 'have' ? (Number(b.qty) || 1) : 1), 0);
+  const money = l => l.reduce((a, b) => a + (b.gift && st === 'have' ? 0 : (num(b.price) || 0)) * (st === 'have' ? (Number(b.qty) || 1) : 1), 0);
   const pcs = l => l.reduce((a, b) => a + (Number(b.pieces) || 0) * (st === 'have' ? (Number(b.qty) || 1) : 1), 0);
   const base = st === 'have' ? have : want;
   const stats = [
@@ -323,14 +324,14 @@ function itemCard(sec, it) {
     <div class="ph ${src ? '' : 'dark'}">${src ? `<img loading="lazy" src="${esc(src)}" alt="" onerror="phFail(this,'${S.icon}')">` : `<img class="ph0" src="${S.icon}" alt="">`}
       ${it.status === 'have' && q > 1 ? `<span class="qty">×${q}</span>` : ''}</div>
     <div class="tx"><div class="nm">${esc(S.title(it))}</div><div class="mt">${esc(S.meta(it))}</div>
-      <div class="pr">${esc(eur(num(it.price)))}</div></div></button>`;
+      <div class="pr">${it.gift && it.status === 'have' ? '<span class="gift">🎁 Regalo · 0,00 €</span>' : esc(eur(num(it.price)))}</div></div></button>`;
 }
 function openItem(sec, id) {
   const S = SECTIONS[sec], it = { ...Store.val(sec, id), id };
   const src = imgOf(sec, it);
   const rows = S.fields.filter(f => f[0] !== 'img' && f[0] !== 'name' && it[f[0]]).map(([k, l]) => {
     let v = it[k];
-    if (k === 'price') v = eur(num(v)); else if (k === 'date') v = fdate(v); else if (k === 'url') v = `<a href="${esc(v)}" target="_blank" rel="noopener">Abrir enlace</a>`; else v = esc(v);
+    if (k === 'gift') v = '🎁 Sí, 0 €'; else if (k === 'price') v = it.gift && it.status === 'have' ? '0,00 € (regalo)' : eur(num(v)); else if (k === 'date') v = fdate(v); else if (k === 'url') v = `<a href="${esc(v)}" target="_blank" rel="noopener">Abrir enlace</a>`; else v = esc(v);
     return `<span>${esc(l.replace(/ \(.+\)/, ''))}</span><div>${v}</div>`;
   }).join('');
   modal(`<h3>${esc(S.title(it))}</h3>
@@ -353,6 +354,7 @@ function editItem(sec, id, preset) {
   if (isNew && it.status === 'have' && !it.date) it.date = today();
   let photo = id ? Store.val('img-' + id, 'd') : null, photoChanged = false;
   const fieldsHtml = st => S.fields.filter(f => !f[4] || f[4] === st).map(([k, l, type, cls, , ph]) =>
+    type === 'checkbox' ? `<label class="${cls}" style="flex-direction:row;align-items:center;gap:8px;color:var(--tx)"><input type="checkbox" name="${k}" ${it[k] ? 'checked' : ''} style="width:20px;height:20px">${esc(l)}</label>` :
     `<label class="${cls}">${esc(l)}${type === 'textarea' ? `<textarea class="in" rows="2" name="${k}">${esc(it[k] || '')}</textarea>`
       : `<input class="in" name="${k}" type="${type === 'number' ? 'text' : type}" ${type === 'number' ? 'inputmode="numeric"' : ''} ${k === 'price' ? 'inputmode="decimal"' : ''} placeholder="${esc(ph || '')}" value="${esc(it[k] || '')}">`}</label>`).join('');
   modal(`<h3>${isNew ? 'Añadir' : 'Editar'} · ${esc(S.label)}</h3>

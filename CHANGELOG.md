@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.0.3
+- Nueva marca «🎁 Me vino de regalo»: el set o la figura sale como «Regalo · 0,00 €» y no suma en lo gastado.
+
 ## v1.0.2
 - Cuando añades algo a «Los que tengo» (a mano o importando) y estaba en «Los que quiero», se quita solo de la lista de deseos. En LEGO se reconoce por el nº de set; en las figuras, por el nombre.
 
