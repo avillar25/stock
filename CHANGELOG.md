@@ -1,5 +1,10 @@
 # Cambios
 
+## v1.4.0
+- UDM: nueva «Lista completa» por series y sets (como tu Excel): toca un UDM para marcar que lo tienes; filtros Todos / Los tengo / Los quiero / No los busco.
+- Los UDM pueden quedar como «Ni lo busco» y los deseos como «Quizá».
+- Al editar algo ya no se pierden los datos que no salen en el formulario.
+
 ## v1.3.0
 - Dragon Ball separado en «🐉 Figuras» y «🔑 UDM» (los llaveros), cada uno con sus «Los que tengo» y «Los que quiero».
 - La pestaña pasa a llamarse «Dragon Ball».

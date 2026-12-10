@@ -102,6 +102,8 @@ main{max-width:1200px;margin:0 auto;padding:14px 14px calc(90px + env(safe-area-
 .ct .cn span{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ct.own{border-color:rgba(62,207,116,.55);background:linear-gradient(90deg,rgba(62,207,116,.13),var(--s1) 70%)}
 .ct.own .no{background:var(--ok);color:#05200f}
+.ct.wantt{border-color:rgba(229,160,13,.55)}
+.ct.wantt .no{background:rgba(229,160,13,.25);color:var(--acc2)}
 .ct .ty{display:inline-block;font-size:10px;font-weight:800;border-radius:4px;padding:0 5px;margin-left:4px;background:var(--s3);color:var(--tx);vertical-align:1px}
 .ct .rp{flex:none;display:flex;align-items:center;gap:2px}
 .ct .rp button{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--s2);font-weight:800;line-height:1;padding:0}
@@ -228,7 +230,7 @@ const SECTIONS = {
       ['url', 'Enlace', 'url', 'w'], ['img', 'Foto (URL)', 'url', 'w'], ['notes', 'Notas', 'textarea', 'w'],
     ],
     title: it => it.name || 'Sin nombre',
-    meta: it => [it.line, it.brand, it.size && it.size + ' cm'].filter(Boolean).join(' · '),
+    meta: it => [it.line, it.brand, it.size && it.size + ' cm', it.status === 'want' && it.wish === 'puede' ? 'Quizá' : ''].filter(Boolean).join(' · '),
     autoImg: () => '',
   },
 };
@@ -290,18 +292,23 @@ const kindOf = (sec, it) => (KINDS[sec].find(x => x.k === it.kind) || KINDS[sec]
 const kindInfo = (sec, k) => KINDS[sec].find(x => x.k === k) || KINDS[sec][0];
 const iconOf = (sec, it) => kindInfo(sec, kindOf(sec, it)).icon;
 const setKind = (sec, k) => { ui.kinds[sec] = k; try { localStorage.setItem('stock-kind-' + sec, k); } catch (e) {} };
+const udmLine = it => it.line || '';
+const udmCmp = (a, b) => natcmp(a.serie || udmLine(a), b.serie || udmLine(b)) || (Number(a.setn) || 0) - (Number(b.setn) || 0) || (Number(a.pos) || 0) - (Number(b.pos) || 0) || natcmp(a.name || '', b.name || '');
 function renderItems(sec) {
   const S = SECTIONS[sec], st = ui.sub[sec];
+  if (sec === 'dbz' && kindInfo(sec, ui.kinds[sec]).k === 'udm' && st === 'all') return renderUdmList();
+  if (st === 'all') { ui.sub[sec] = 'have'; return renderItems(sec); }
   const K = kindInfo(sec, ui.kinds[sec]), isMf = sec === 'lego' && K.k === 'minifig';
   const everything = items(sec), all = everything.filter(i => kindOf(sec, i) === K.k), have = all.filter(i => i.status === 'have'), want = all.filter(i => i.status === 'want');
   let list = st === 'have' ? have : want;
   const q = norm(ui.q[sec]);
   if (q) list = list.filter(it => norm([it.name, it.num, it.theme, it.line, it.brand, it.store, it.notes].join(' ')).includes(q));
-  const so = ui.sort[sec];
+  const so = sec === 'dbz' && K.k === 'udm' && ui.sort[sec] === 'recent' ? 'serie' : ui.sort[sec];
   list.sort((a, b) => so === 'name' ? natcmp(S.title(a), S.title(b))
     : so === 'price' ? (num(b.price) || 0) - (num(a.price) || 0)
     : so === 'num' ? natcmp(a.num || '', b.num || '')
     : so === 'date' ? String(b.date || '').localeCompare(String(a.date || ''))
+    : so === 'serie' ? udmCmp(a, b)
     : (b.added || 0) - (a.added || 0));
   const units = l => l.reduce((a, b) => a + (st === 'have' ? (Number(b.qty) || 1) : 1), 0);
   const money = l => l.reduce((a, b) => a + (b.gift && st === 'have' ? 0 : (num(b.price) || 0)) * (st === 'have' ? (Number(b.qty) || 1) : 1), 0);
@@ -316,13 +323,13 @@ function renderItems(sec) {
   $('#view').innerHTML = `
     <div class="chips" style="margin-bottom:10px">${KINDS[sec].map(x => `<button class="chip ${K.k === x.k ? 'on' : ''}" data-lk="${x.k}">${x.e} ${x.l} · ${kc(x.k)}</button>`).join('')}</div>
     <div class="row" style="justify-content:space-between">
-      <div class="seg"><button data-s="have" class="${st === 'have' ? 'on' : ''}">Los que tengo<span class="c">${have.length}</span></button><button data-s="want" class="${st === 'want' ? 'on' : ''}">Los que quiero<span class="c">${want.length}</span></button></div>
+      <div class="seg"><button data-s="have" class="${st === 'have' ? 'on' : ''}">Los que tengo<span class="c">${have.length}</span></button><button data-s="want" class="${st === 'want' ? 'on' : ''}">Los que quiero<span class="c">${want.length}</span></button>${K.k === 'udm' ? `<button data-s="all">Lista completa<span class="c">${all.length}</span></button>` : ''}</div>
     </div>
     <div class="tools">
       <input class="in search" id="q" placeholder="Buscar ${esc(K.q)}…" value="${esc(ui.q[sec])}">
       ${sec === 'lego' ? '<button class="btn" id="pdfBtn" title="Leer una factura o pedido en PDF">📄 Desde PDF</button>' : ''}
       <select class="in" id="sort">
-        ${[['recent', 'Recientes'], ['name', 'Nombre'], ['price', 'Precio'], ...(sec === 'lego' && !isMf ? [['num', 'Nº de set']] : []), ...(st === 'have' ? [['date', 'Fecha de compra']] : [])].map(([v, l]) => `<option value="${v}" ${so === v ? 'selected' : ''}>${l}</option>`).join('')}
+        ${[['recent', 'Recientes'], ['name', 'Nombre'], ['price', 'Precio'], ...(sec === 'lego' && !isMf ? [['num', 'Nº de set']] : []), ...(K.k === 'udm' ? [['serie', 'Serie y set']] : []), ...(st === 'have' ? [['date', 'Fecha de compra']] : [])].map(([v, l]) => `<option value="${v}" ${so === v ? 'selected' : ''}>${l}</option>`).join('')}
       </select>
     </div>
     <div class="stats">${stats.map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
@@ -336,6 +343,37 @@ function renderItems(sec) {
   $('#sort').onchange = e => { ui.sort[sec] = e.target.value; renderItems(sec); };
   const pb = $('#pdfBtn'); if (pb) pb.onclick = () => importPdf();
   $('#view').querySelectorAll('[data-id]').forEach(b => b.onclick = () => openItem(sec, b.dataset.id));
+}
+function renderUdmList() {
+  const all = items('dbz').filter(i => kindOf('dbz', i) === 'udm');
+  const f = ui.udmF || 'all', q = norm(ui.q.dbz);
+  const cnt = { all: all.length, have: all.filter(i => i.status === 'have').length, want: all.filter(i => i.status === 'want').length, none: all.filter(i => i.status === 'none').length };
+  let list = all.filter(i => (f === 'all' || i.status === f) && (!q || norm([i.name, i.line, i.notes].join(' ')).includes(q))).sort(udmCmp);
+  const groups = new Map();
+  for (const it of list) { const k = it.line || 'Sin serie'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); }
+  const tile = it => `<div class="ct ${it.status === 'have' ? 'own' : it.status === 'want' ? 'wantt' : ''}" data-u="${esc(it.id)}" role="button" tabindex="0">
+    <span class="no">${esc(it.pos || '·')}</span><span class="cn"><b>${esc(it.name)}</b><span>${it.status === 'have' ? 'Lo tengo' : it.status === 'want' ? (it.wish === 'puede' ? 'Quizá' : 'Lo quiero') : 'No lo busco'}</span></span>
+    <span class="rp"><button data-more title="Ver ficha">⋯</button></span></div>`;
+  let html = '';
+  for (const [k, l] of groups) html += `<div class="ghd"><span>${esc(k)}</span><span>${l.filter(i => i.status === 'have').length}/${l.length}</span></div>` + l.map(tile).join('');
+  $('#view').innerHTML = `
+    <div class="chips" style="margin-bottom:10px">${KINDS.dbz.map(x => `<button class="chip ${x.k === 'udm' ? 'on' : ''}" data-lk="${x.k}">${x.e} ${x.l}</button>`).join('')}</div>
+    <div class="row"><div class="seg"><button data-s="have">Los que tengo<span class="c">${cnt.have}</span></button><button data-s="want">Los que quiero<span class="c">${cnt.want}</span></button><button data-s="all" class="on">Lista completa<span class="c">${cnt.all}</span></button></div></div>
+    <div class="tools"><input class="in search" id="q" placeholder="Buscar personaje o serie…" value="${esc(ui.q.dbz)}"></div>
+    <div class="chips" style="margin-bottom:10px">${[['all', 'Todos'], ['have', 'Los tengo'], ['want', 'Los quiero'], ['none', 'No los busco']].map(([k, l]) => `<button class="chip ${f === k ? 'on' : ''}" data-uf="${k}">${l} · ${cnt[k]}</button>`).join('')}</div>
+    <p class="muted small" style="margin:0 0 8px">Toca un UDM para marcarlo como que lo tienes (o desmarcarlo). Con ⋯ abres su ficha.</p>
+    <div class="cgrid" id="ugrid">${html || '<div class="empty" style="grid-column:1/-1">Nada que mostrar</div>'}</div>`;
+  $('#view').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { ui.sub.dbz = b.dataset.s; render(); });
+  $('#view').querySelectorAll('[data-lk]').forEach(b => b.onclick = () => { setKind('dbz', b.dataset.lk); if (b.dataset.lk !== 'udm') ui.sub.dbz = 'have'; render(); });
+  $('#view').querySelectorAll('[data-uf]').forEach(b => b.onclick = () => { ui.udmF = b.dataset.uf; renderUdmList(); });
+  const qi = $('#q'); qi.oninput = () => { ui.q.dbz = qi.value; const p = qi.selectionStart; renderUdmList(); const n = $('#q'); n.focus(); n.setSelectionRange(p, p); };
+  $('#ugrid').onclick = e => {
+    const t = e.target.closest('[data-u]'); if (!t) return;
+    const id = t.dataset.u, it = Store.val('dbz', id); if (!it) return;
+    if (e.target.closest('[data-more]')) { openItem('dbz', id); return; }
+    const nx = it.status === 'have' ? (it.wish ? 'want' : 'none') : 'have';
+    Store.set('dbz', id, { ...it, status: nx, ...(nx === 'have' && !it.date ? {} : {}) });
+  };
 }
 function phFail(im, icon) { const p = im.parentNode; if (!p) return; p.classList.add('dark'); im.replaceWith(Object.assign(document.createElement('img'), { src: icon, className: 'ph0' })); }
 function itemCard(sec, it) {
@@ -356,9 +394,9 @@ function openItem(sec, id) {
   }).join('');
   modal(`<h3>${esc(S.title(it))}</h3>
     <div class="det"><div class="ph ${src ? '' : 'dark'}">${src ? `<img src="${esc(src)}" alt="" onerror="phFail(this,'${S.icon}')">` : `<img class="ph0" src="${S.icon}" alt="">`}</div>
-    <div class="kv">${rows || '<span>Sin más datos</span><div></div>'}<span>Estado</span><div>${it.status === 'have' ? 'Lo tengo' : 'Lo quiero'}</div></div></div>
+    <div class="kv">${rows || '<span>Sin más datos</span><div></div>'}<span>Estado</span><div>${it.status === 'have' ? 'Lo tengo' : it.status === 'none' ? 'Ni lo tengo ni lo busco' : it.wish === 'puede' ? 'Quizá lo quiero' : 'Lo quiero'}</div></div></div>
     <div class="acts"><button class="btn red l" data-a="del">Borrar</button>
-      ${it.status === 'want' ? '<button class="btn pri" data-a="got">✓ Ya lo tengo</button>' : '<button class="btn ghost" data-a="towant">Pasar a deseos</button>'}
+      ${it.status !== 'have' ? '<button class="btn pri" data-a="got">✓ Ya lo tengo</button>' : ''}${it.status !== 'want' ? '<button class="btn ghost" data-a="towant">Pasar a deseos</button>' : ''}
       <button class="btn" data-a="edit">Editar</button></div>`,
   (m, close) => m.querySelector('.acts').onclick = async e => {
     const a = e.target.closest('[data-a]'); if (!a) return;
@@ -380,7 +418,7 @@ function editItem(sec, id, preset) {
     `<label class="${cls}">${esc(l)}${type === 'textarea' ? `<textarea class="in" rows="2" name="${k}">${esc(it[k] || '')}</textarea>`
       : `<input class="in" name="${k}" type="${type === 'number' ? 'text' : type}" ${type === 'number' ? 'inputmode="numeric"' : ''} ${k === 'price' ? 'inputmode="decimal"' : ''} placeholder="${esc(ph || '')}" value="${esc(it[k] || '')}">`}</label>`)).join('');
   modal(`<h3>${isNew ? 'Añadir' : 'Editar'} · ${esc(S.label)}</h3>
-    <div class="seg" style="margin:0 8px 12px 0">${KINDS[sec].map(x => `<button type="button" data-kd="${x.k}" class="${kindOf(sec, it) === x.k ? 'on' : ''}">${x.one}</button>`).join('')}</div><div class="seg" style="margin-bottom:12px"><button type="button" data-st="have" class="${it.status === 'have' ? 'on' : ''}">Lo tengo</button><button type="button" data-st="want" class="${it.status === 'want' ? 'on' : ''}">Lo quiero</button></div>
+    <div class="seg" style="margin:0 8px 12px 0">${KINDS[sec].map(x => `<button type="button" data-kd="${x.k}" class="${kindOf(sec, it) === x.k ? 'on' : ''}">${x.one}</button>`).join('')}</div><div class="seg" style="margin-bottom:12px"><button type="button" data-st="have" class="${it.status === 'have' ? 'on' : ''}">Lo tengo</button><button type="button" data-st="want" class="${it.status === 'want' ? 'on' : ''}">Lo quiero</button>${sec === 'dbz' && it.kind === 'udm' ? `<button type="button" data-st="none" class="${it.status === 'none' ? 'on' : ''}">Ni lo busco</button>` : ''}</div>
     <form class="frm" id="f">${fieldsHtml(it.status)}</form>
     <div class="row" style="margin-top:12px"><div class="ph ${photo ? '' : 'dark'}" id="pv" style="width:84px;border-radius:10px;flex:none">${photo ? `<img src="${photo}">` : `<img class="ph0" src="${iconOf(sec, it)}">`}</div>
       <button class="btn sm" type="button" id="up">📷 Subir foto</button>${photo ? '<button class="btn sm ghost" type="button" id="rm">Quitar foto</button>' : ''}
@@ -405,7 +443,9 @@ function editItem(sec, id, preset) {
     m.querySelector('[data-a="ok"]').onclick = () => {
       const o = read();
       if (!o.name && !o.num) { toast(sec === 'lego' ? 'Pon al menos el nombre o el nº de set' : 'Pon al menos el nombre'); return; }
-      const keep = { added: it.added || Date.now(), status: it.status, kind: kindOf(sec, it) };
+      // campos que no están en el formulario (serie, nº de set del UDM, posición, «quizá»…) se conservan
+      const fk = new Set(S.fields.map(f => f[0])), extra = Object.fromEntries(Object.entries(it).filter(([k]) => !fk.has(k) && !['id', 'status', 'kind', 'added'].includes(k)));
+      const keep = { ...extra, added: it.added || Date.now(), status: it.status, kind: kindOf(sec, it) };
       if (ui.kinds[sec] !== keep.kind) setKind(sec, keep.kind);
       const out = { ...keep, ...o };
       const nid = id || uid();
@@ -419,7 +459,7 @@ function editItem(sec, id, preset) {
   });
 }
 // Al tener algo que estaba en la lista de deseos (mismo nº de set, o mismo nombre en figuras), se quita de deseos
-const wishKey = (sec, it) => sec === 'lego' && it.num ? 'n:' + String(it.num).trim().replace(/-1$/, '') : 't:' + norm(it.name).replace(/[^a-z0-9]/g, '');
+const wishKey = (sec, it) => sec === 'dbz' && it.kind === 'udm' ? 'u:' + norm((it.line || '') + '|' + (it.name || '')).replace(/[^a-z0-9|]/g, '') : sec === 'lego' && it.num ? 'n:' + String(it.num).trim().replace(/-1$/, '') : 't:' + norm(it.name).replace(/[^a-z0-9]/g, '');
 function dropFromWishlist(sec, keepId, it) {
   const k = wishKey(sec, it); if (!k || k === 't:') return 0;
   const gone = items(sec, 'want').filter(w => w.id !== keepId && wishKey(sec, w) === k);
