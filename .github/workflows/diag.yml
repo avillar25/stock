@@ -1,0 +1,15 @@
+name: Diagnóstico (temporal)
+on: { push: { branches: ["prueba/diag"] } }
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          for s in 76294 10365 72168; do
+            code=$(curl -s -o p.html -w "%{http_code}" -A "$UA" -H "Accept-Language: es-ES,es" "https://www.lego.com/es-es/product/$s"); echo "lego $s -> $code $(wc -c < p.html)"
+            grep -o '"price":{[^}]*}' p.html | head -2; grep -o '"formattedAmount":"[^"]*"' p.html | head -3; grep -oi 'retiring soon\|próxima retirada\|Producto descatalogado\|availabilityText":"[^"]*"' p.html | head -3
+          done
+          curl -s "https://api.frankfurter.dev/v1/2024-11-21?base=JPY&symbols=EUR"; echo
+          curl -s -L "https://api.frankfurter.app/2024-11-21?from=JPY&to=EUR"; echo
+          curl -sI "https://api.frankfurter.dev/v1/latest" | grep -i "access-control"
