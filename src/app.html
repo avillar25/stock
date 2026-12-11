@@ -776,7 +776,7 @@ function renderCromos() {
     ${ui.cview === 'cols' && kinds.length > 1 ? `<div class="seg" style="margin-bottom:12px">${['all', ...kinds].map(k => `<button class="${ui.kind === k ? 'on' : ''}" data-k="${k}">${k === 'all' ? 'Todas' : KIND[k].label}</button>`).join('')}</div>` : ''}
     ${ui.cview === 'repes' ? repesHtml(cols) : `
     <div class="stats"><div class="stat"><b>${tot.h.toLocaleString('es-ES')}</b><span>de ${tot.t.toLocaleString('es-ES')} cartas</span></div><div class="stat"><b>${(tot.t - tot.h).toLocaleString('es-ES')}</b><span>faltan</span></div><div class="stat"><b>${tot.r}</b><span>repetidas</span></div></div>
-    <div class="posters">${list.map(c => { const s = colStats(c); return `<button class="poster" data-c="${esc(c.id)}">${posterInner(c)}<div class="pname">${esc(c.name)}</div><div class="psub">${esc(c.year || '')} · ${s.have}/${s.total} · ${s.pct}%</div>${s.xt ? `<div class="psub">⭐ Especiales ${s.xh}/${s.xt}</div>` : ''}${lastAdded(c) ? `<div class="psub">🕓 ${fts(lastAdded(c))}</div>` : ''}</button>`; }).join('')}
+    <div class="posters">${list.map(c => { const s = colStats(c); return `<button class="poster" data-c="${esc(c.id)}">${posterInner(c)}<div class="pname">${esc(c.name)}</div><div class="psub">${c.year && !String(c.name).includes(c.year) ? esc(c.year) + ' · ' : ''}${s.have}/${s.total} · ${s.pct}%</div>${s.xt ? `<div class="psub">⭐ Especiales ${s.xh}/${s.xt}</div>` : ''}${lastAdded(c) ? `<div class="psub">🕓 ${fts(lastAdded(c))}</div>` : ''}</button>`; }).join('')}
       <button class="poster" id="newcol"><div class="addposter">＋<br>Nueva colección</div></button></div>`}`;
   $('#view').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { ui.cview = b.dataset.v; renderCromos(); });
   $('#view').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { ui.kind = b.dataset.k; renderCromos(); });
@@ -844,7 +844,7 @@ function renderCol(c) {
       <input class="in search" id="cq" placeholder="Buscar jugador, equipo, nº…" value="${esc(ui.cq)}">
       <select class="in" id="cg"><option value="none" ${ui.cg === 'none' ? 'selected' : ''}>Por número</option><option value="team" ${ui.cg === 'team' ? 'selected' : ''}>Por equipo</option><option value="type" ${ui.cg === 'type' ? 'selected' : ''}>Por tipo de carta</option></select>
     </div>
-    <div class="quick"><span class="small muted">Marcar rápido:</span><input class="in" id="qn" placeholder="Números: 12, 15, 200-210${c.cards.some(cd => /^LE/.test(cd[0])) ? ', LE1-LE5' : ''}" inputmode="text">
+    <div class="quick"><span class="small muted">Marcar rápido:</span><input class="in" id="qn" placeholder="Números: 12, 15, 200-210${(p => p ? `, ${p}1-${p}5` : '')(((c.cards.find(cd => /^[A-Z]+\d/.test(cd[0])) || [''])[0].match(/^[A-Z]+/) || [''])[0])}" inputmode="text">
       <button class="btn sm pri" data-qm="have">Las tengo</button><button class="btn sm" data-qm="rep">+1 repetida</button><button class="btn sm ghost" data-qm="off">Quitar</button></div>
     <div class="cgrid" id="cgrid">${html || '<div class="empty" style="grid-column:1/-1">' + (ui.cf === 'miss' ? '<b>¡No te falta ninguna! 🎉</b>' : 'Nada que mostrar') + '</div>'}</div>
     ${c.note ? `<p class="muted small" style="margin-top:16px">${esc(c.note)}</p>` : ''}`;

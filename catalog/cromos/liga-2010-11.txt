@@ -487,3 +487,11 @@
 487|Kaká|Real Madrid|NSCK
 488|Adebayor|Real Madrid|NSCK
 489|Rossi|Villarreal CF|NSCK
+EE1|Fernando Llorente|Athletic Club|EE
+EE2|Sergio Busquets|FC Barcelona|EE
+EE3|David Trezeguet|Hércules CF|EE
+EE4|Mesut Özil|Real Madrid|EE
+EE5|Carles Puyol|FC Barcelona|EE
+EE6|Ángel Di María|Real Madrid|EE
+EE7|David Villa|FC Barcelona|EE
+EE8|Jesús Navas|Sevilla FC|EE

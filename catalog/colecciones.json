@@ -1,7 +1,7 @@
 [
   {
     "id": "adrenalyn-liga-2010-11",
-    "name": "Adrenalyn XL Liga BBVA",
+    "name": "Adrenalyn XL Liga BBVA 2010-11",
     "year": "2010-11",
     "kind": "futbol",
     "publisher": "Panini",
@@ -23,10 +23,14 @@
       "NF": "Nuevo Fichaje",
       "PD": "Actualización (PD)",
       "NIDOL": "Nuevo Ídolo",
-      "NSCK": "Nuevo Súper Crack"
+      "NSCK": "Nuevo Súper Crack",
+      "EE": "Edición Especial"
     },
-    "note": "489 cartas: 360 de la primera edición + especiales + actualizaciones. Las Edición Limitada y firmadas no van numeradas.",
-    "cover": "covers/adrenalyn-liga-2010-11.jpg"
+    "note": "489 cartas numeradas (360 de la primera edición + especiales + Adrenalyn Plus) y 8 Edición Especial sin número al final (EE1–EE8, incluidas las 3 de la promoción BBVA).",
+    "cover": "covers/adrenalyn-liga-2010-11.jpg",
+    "extra": [
+      "EE"
+    ]
   },
   {
     "id": "adrenalyn-euro-2012",

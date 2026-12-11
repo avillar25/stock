@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.8.2
+- Liga BBVA 2010-11: el año va en el título y se añaden al final las 8 Edición Especial (EE1–EE8), que cuentan como especiales, fuera del %.
+
 ## v1.8.1
 - Cromos: todas las colecciones (también las que añadas) se ven por orden de número por defecto. «Por equipo» y «Por tipo de carta» siguen en el desplegable.
 
