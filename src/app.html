@@ -1058,27 +1058,75 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && location.h
 $('#ver').textContent = 'v' + (window.STOCK_VERSION || '');
 const vnum = v => String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
 const newer = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
-async function checkUpdate() {
-  try {
-    const url = (Store.inApp ? 'https://avillar25.github.io/stock/' : '') + 'version.js?t=' + Date.now();
-    const txt = await (await fetch(url, { cache: 'no-store' })).text();
-    const m = txt.match(/STOCK_VERSION="([\d.]+)"/); if (!m || !newer(m[1], window.STOCK_VERSION)) return;
-    if (document.getElementById('updBar')) return;
-    const bar = document.createElement('div'); bar.id = 'updBar';
-    bar.style.cssText = 'position:sticky;top:0;z-index:70;background:var(--acc);color:#1b1300;padding:10px 14px;font-weight:700;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap';
-    bar.innerHTML = Store.inApp
-      ? `Hay una versión nueva de Stock (v${m[1]}). <a href="https://github.com/avillar25/stock/releases/latest/download/stock.apk" style="color:#1b1300;text-decoration:underline">Descargar la APK</a>`
-      : `Hay una versión nueva de Stock (v${m[1]}). <button class="btn sm" id="updGo" style="background:#1b1300;color:#fff">Actualizar</button>`;
+/* ---- Actualizaciones automáticas ----
+   Web: si hay versión nueva se aplica sola (borra la caché y recarga).
+   App: mira la última versión en GitHub, descarga la APK sola y abre el instalador de Android:
+   solo hay que pulsar «Actualizar» (Android no deja instalar sin esa confirmación). Tus datos se mantienen. */
+const UPD = Store.inApp && window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.Updater : null;
+const UP = { state: 'idle', tag: null, url: null, pct: 0, pending: false };
+if (UPD && UPD.addListener) UPD.addListener('progress', e => { UP.pct = e.pct; updBar(); });
+async function latestRelease() {
+  const j = await (await fetch('https://api.github.com/repos/avillar25/stock/releases/latest', { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } })).json();
+  const a = (j.assets || []).find(x => /\.apk$/.test(x.name));
+  return a ? { tag: String(j.tag_name || '').replace(/^v/, ''), url: a.browser_download_url } : null;
+}
+async function latestWeb() {
+  const url = (Store.inApp ? 'https://avillar25.github.io/stock/' : '') + 'version.js?t=' + Date.now();
+  const m = (await (await fetch(url, { cache: 'no-store' })).text()).match(/STOCK_VERSION="([\d.]+)"/); return m && m[1];
+}
+function updBar() {
+  let bar = document.getElementById('updBar');
+  const txt = {
+    available: `Hay una versión nueva de Stock (v${esc(UP.tag)}). <button class="btn sm" data-upd="go" style="background:#1b1300;color:#fff">Actualizar</button>`,
+    downloading: `Descargando la v${esc(UP.tag)}… ${UP.pct}%`,
+    installing: `Pulsa «Actualizar» en la ventana de Android para instalar la v${esc(UP.tag)}. <button class="btn sm" data-upd="go" style="background:#1b1300;color:#fff">Reintentar</button>`,
+    permission: `Activa «Permitir de esta fuente» para Stock y vuelve a la app: la actualización seguirá sola.`,
+    web: `Hay una versión nueva de Stock (v${esc(UP.tag)}). <button class="btn sm" data-upd="web" style="background:#1b1300;color:#fff">Actualizar</button>`
+  }[UP.state];
+  if (!txt) { if (bar) bar.remove(); return; }
+  if (!bar) {
+    bar = document.createElement('div'); bar.id = 'updBar';
+    bar.style.cssText = 'position:sticky;top:0;z-index:70;background:var(--acc);color:#1b1300;padding:10px 14px;font-weight:700;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center';
+    bar.onclick = e => { const b = e.target.closest('[data-upd]'); if (!b) return; b.dataset.upd === 'web' ? hardReload() : installUpdate(); };
     document.body.prepend(bar);
-    const go = document.getElementById('updGo');
-    if (go) go.onclick = async () => {
-      try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (e) {}
-      location.reload();
-    };
-  } catch (e) {}
+  }
+  bar.innerHTML = txt;
+}
+async function installUpdate() {
+  if (!UP.url || UP.state === 'downloading') return;
+  UP.state = 'downloading'; UP.pct = 0; updBar();
+  try {
+    const r = await UPD.install({ url: UP.url });
+    if (r.needPermission) { UP.pending = true; UP.state = 'permission'; }
+    else { UP.state = 'installing'; sessionStorage.setItem('stock-upd-auto', UP.tag); }
+  } catch (e) { UP.state = 'available'; toast(e.message || String(e)); }
+  updBar();
+}
+async function checkUpdate(manual) {
+  try {
+    if (UPD) {
+      if (UP.state === 'downloading') return;
+      const r = await latestRelease();
+      if (!r || !newer(r.tag, window.STOCK_VERSION)) { if (manual) toast(`Ya tienes la última versión (v${window.STOCK_VERSION})`); return; }
+      UP.tag = r.tag; UP.url = r.url;
+      // La primera vez que la ve en esta sesión la descarga sola; si cancelas el instalador, queda el botón
+      if (manual || sessionStorage.getItem('stock-upd-auto') !== r.tag) installUpdate(); else { UP.state = UP.state === 'permission' ? 'permission' : 'available'; updBar(); }
+      return;
+    }
+    const v = await latestWeb();
+    if (!v || !newer(v, window.STOCK_VERSION)) { if (manual) { if (Store.inApp) toast(`Ya tienes la última versión (v${window.STOCK_VERSION})`); else { toast(`Ya tienes la última (v${window.STOCK_VERSION}). Recargando…`); setTimeout(hardReload, 700); } } return; }
+    UP.tag = v;
+    if (Store.inApp) {   // APK antigua sin actualizador: hay que bajar esta una vez a mano
+      if (manual && await confirmBox(`Hay una versión nueva: <b>v${esc(v)}</b>. Descarga esta APK una vez e instálala encima; a partir de ella las actualizaciones serán automáticas.`, 'Descargar')) location.href = 'https://github.com/avillar25/stock/releases/latest/download/stock.apk';
+      else if (!manual) { UP.state = 'available'; UP.url = null; updBar(); const b = document.querySelector('#updBar [data-upd]'); if (b) b.outerHTML = '<a href="https://github.com/avillar25/stock/releases/latest/download/stock.apk" style="color:#1b1300;text-decoration:underline">Descargar la APK</a>'; }
+      return;
+    }
+    // Web: se aplica sola salvo que estés con algo abierto (entonces sale el aviso)
+    if (manual || (!document.querySelector('.ov, #labels') && sessionStorage.getItem('stock-web-reload') !== v)) { sessionStorage.setItem('stock-web-reload', v); if (manual) toast(`Actualizando a la v${v}…`); setTimeout(hardReload, manual ? 600 : 0); }
+    else { UP.state = 'web'; updBar(); }
+  } catch (e) { if (manual) toast('No se pudo comprobar (¿sin conexión?)'); }
 }
 setTimeout(checkUpdate, 2500);
-// Botón 🔄: busca la última versión y la aplica (web: borra la caché y recarga; app: descarga la APK nueva)
 async function hardReload() {
   try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); } catch (e) {}
   try { const ks = await caches.keys(); await Promise.all(ks.filter(k => k !== 'stock-img').map(k => caches.delete(k))); } catch (e) {}
@@ -1086,23 +1134,16 @@ async function hardReload() {
 }
 $('#btnUpdate').onclick = async () => {
   const b = $('#btnUpdate'); b.disabled = true; b.style.opacity = .5; toast('Buscando actualización…');
-  let latest = null;
-  try {
-    const url = (Store.inApp ? 'https://avillar25.github.io/stock/' : '') + 'version.js?t=' + Date.now();
-    const m = (await (await fetch(url, { cache: 'no-store' })).text()).match(/STOCK_VERSION="([\d.]+)"/); latest = m && m[1];
-  } catch (e) {}
+  await checkUpdate(true);
   b.disabled = false; b.style.opacity = '';
-  document.querySelectorAll('.toast').forEach(t => t.remove());
-  if (!latest) { toast('No se pudo comprobar (¿sin conexión?)'); return; }
-  if (!newer(latest, window.STOCK_VERSION)) {
-    if (Store.inApp) { toast(`Ya tienes la última versión (v${window.STOCK_VERSION})`); return; }
-    toast(`Ya tienes la última (v${window.STOCK_VERSION}). Recargando…`); setTimeout(hardReload, 700); return;
-  }
-  if (Store.inApp) {
-    if (await confirmBox(`Hay una versión nueva: <b>v${esc(latest)}</b> (tienes la v${esc(window.STOCK_VERSION)}). ¿Descargar la APK para instalarla encima?`, 'Descargar')) location.href = 'https://github.com/avillar25/stock/releases/latest/download/stock.apk';
-  } else { toast(`Actualizando a la v${latest}…`); setTimeout(hardReload, 600); }
 };
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (UP.pending && UPD) { UPD.canInstall().then(r => { if (r.ok) { UP.pending = false; installUpdate(); } }); return; }
+  checkUpdate();
+});
+setInterval(() => { if (document.visibilityState === 'visible') checkUpdate(); }, 30 * 60e3);
+
 </script>
 </body>
 </html>

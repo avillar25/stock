@@ -1,5 +1,10 @@
 # Cambios
 
+## v1.7.0
+- Actualizaciones automáticas en el móvil: al abrir la app (o al volver a ella) mira si hay versión nueva, la descarga sola y abre la ventana de Android, donde solo pulsas «Actualizar». Tus datos se mantienen. La primera vez Android te pide permitir «Instalar apps de esta fuente» para Stock.
+- En la web la versión nueva se aplica sola al abrirla.
+- Esta APK hay que instalarla a mano una última vez; las siguientes ya llegan solas.
+
 ## v1.6.1
 - Cromos · Euro 2012: ahora se ve por orden de número (1 → 305) en vez de por país. Puedes cambiarlo en el desplegable y la app recuerda tu elección en cada colección.
 - Euro 2012: añadidas al final las 53 Limited Edition (LE1–LE53). En «Marcar rápido» también puedes escribir LE1-LE10.
