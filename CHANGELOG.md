@@ -1,5 +1,9 @@
 # Cambios
 
+## v1.6.1
+- Cromos · Euro 2012: ahora se ve por orden de número (1 → 305) en vez de por país. Puedes cambiarlo en el desplegable y la app recuerda tu elección en cada colección.
+- Euro 2012: añadidas al final las 53 Limited Edition (LE1–LE53). En «Marcar rápido» también puedes escribir LE1-LE10.
+
 ## v1.6.0
 - 🏷️ Etiquetas QR: en ⚙️ Ajustes (o en la ficha de cada objeto) eliges qué etiquetar y las imprimes en papel adhesivo. Al escanear el QR con la cámara del móvil se abre su ficha en Stock.
 - 📍 Ubicación: nuevo campo «dónde lo tienes» en lo que tienes; sale en la tarjeta, en la etiqueta y se puede buscar. Botón «✅ Lo he visto en casa» en todo (en los UDM pasa a «confirmado físicamente»).

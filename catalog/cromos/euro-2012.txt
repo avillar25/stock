@@ -303,3 +303,56 @@
 303|Xavi Hernández|España|TM
 304|Arjen Robben|Países Bajos|TM
 305|Cristiano Ronaldo|Portugal|TM
+LE1|Petr Čech|Chequia|LE
+LE2|Tomáš Rosický|Chequia|LE
+LE3|Daniel Agger|Dinamarca|LE
+LE4|Nicklas Bendtner|Dinamarca|LE
+LE5|Christian Eriksen|Dinamarca|LE
+LE6|Simon Kjær|Dinamarca|LE
+LE7|Dennis Rommedahl|Dinamarca|LE
+LE8|Thomas Sørensen|Dinamarca|LE
+LE9|Mario Gómez|Alemania|LE
+LE10|Mario Götze|Alemania|LE
+LE11|Manuel Neuer|Alemania|LE
+LE12|Mesut Özil|Alemania|LE
+LE13|Bastian Schweinsteiger|Alemania|LE
+LE14|Steven Gerrard|Inglaterra|LE
+LE15|Frank Lampard|Inglaterra|LE
+LE16|Jack Wilshere|Inglaterra|LE
+LE17|Ashley Young|Inglaterra|LE
+LE18|Xabi Alonso|España|LE
+LE19|Iker Casillas|España|LE
+LE20|Cesc Fàbregas|España|LE
+LE21|Xavi Hernández|España|LE
+LE22|Andrés Iniesta|España|LE
+LE23|David Silva|España|LE
+LE24|David Villa|España|LE
+LE25|Karim Benzema|Francia|LE
+LE26|Franck Ribéry|Francia|LE
+LE27|Giorgos Samaras|Grecia|LE
+LE28|Ivan Rakitić|Croacia|LE
+LE29|Mario Balotelli|Italia|LE
+LE30|Gianluigi Buffon|Italia|LE
+LE31|Gregory van der Wiel|Países Bajos|LE
+LE32|Robin van Persie|Países Bajos|LE
+LE33|Jakub Błaszczykowski|Polonia|LE
+LE34|Paweł Brożek|Polonia|LE
+LE35|Robert Lewandowski|Polonia|LE
+LE36|Adrian Mierzejewski|Polonia|LE
+LE37|Łukasz Piszczek|Polonia|LE
+LE38|Wojciech Szczęsny|Polonia|LE
+LE39|João Moutinho|Portugal|LE
+LE40|Nani|Portugal|LE
+LE41|Robbie Keane|Irlanda|LE
+LE42|John O'Shea|Irlanda|LE
+LE43|Andrey Arshavin|Rusia|LE
+LE44|Alan Dzagoev|Rusia|LE
+LE45|Johan Elmander|Suecia|LE
+LE46|Zlatan Ibrahimović|Suecia|LE
+LE47|Andreas Isaksson|Suecia|LE
+LE48|Kim Källström|Suecia|LE
+LE49|Sebastian Larsson|Suecia|LE
+LE50|Olof Mellberg|Suecia|LE
+LE51|Yaroslav Rakitskiy|Ucrania|LE
+LE52|Andriy Shevchenko|Ucrania|LE
+LE53|Anatoliy Tymoshchuk|Ucrania|LE

@@ -6,11 +6,24 @@
     "kind": "futbol",
     "publisher": "Panini",
     "file": "liga-2010-11.txt",
-    "colors": ["#0a2a6b", "#1d63d8", "#ffcc00"],
+    "colors": [
+      "#0a2a6b",
+      "#1d63d8",
+      "#ffcc00"
+    ],
     "types": {
-      "": "Básica", "STAR": "Star", "JUG": "Jugón", "PTZ": "Porterazo", "IDOL": "Ídolo",
-      "SCK": "Súper Crack", "BDO": "Balón de Oro", "ACT": "Actualización", "NF": "Nuevo Fichaje",
-      "PD": "Actualización (PD)", "NIDOL": "Nuevo Ídolo", "NSCK": "Nuevo Súper Crack"
+      "": "Básica",
+      "STAR": "Star",
+      "JUG": "Jugón",
+      "PTZ": "Porterazo",
+      "IDOL": "Ídolo",
+      "SCK": "Súper Crack",
+      "BDO": "Balón de Oro",
+      "ACT": "Actualización",
+      "NF": "Nuevo Fichaje",
+      "PD": "Actualización (PD)",
+      "NIDOL": "Nuevo Ídolo",
+      "NSCK": "Nuevo Súper Crack"
     },
     "note": "489 cartas: 360 de la primera edición + especiales + actualizaciones. Las Edición Limitada y firmadas no van numeradas."
   },
@@ -21,11 +34,22 @@
     "kind": "futbol",
     "publisher": "Panini",
     "file": "euro-2012.txt",
-    "colors": ["#3b0a57", "#c8102e", "#ffd400"],
+    "colors": [
+      "#3b0a57",
+      "#c8102e",
+      "#ffd400"
+    ],
     "types": {
-      "": "Básica", "SP": "Star Player", "RS": "Rising Star", "GS": "Goal Stopper",
-      "FF": "Fans' Favourite", "MA": "Master", "TM": "Top Master"
+      "": "Básica",
+      "SP": "Star Player",
+      "RS": "Rising Star",
+      "GS": "Goal Stopper",
+      "FF": "Fans' Favourite",
+      "MA": "Master",
+      "TM": "Top Master",
+      "LE": "Limited Edition"
     },
-    "note": "305 cartas numeradas (versión internacional). Las 53 Limited Edition no van numeradas."
+    "note": "305 cartas numeradas (versión internacional) + 53 Limited Edition al final (LE1–LE53; no llevan número en la carta, van por orden de país).",
+    "group": "none"
   }
 ]
