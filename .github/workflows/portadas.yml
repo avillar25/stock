@@ -18,7 +18,10 @@ jobs:
             curl -fsSL -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36" -o /tmp/c "$url" || { echo "FALLO $id"; continue; }
             python3 -c "
           import sys; from PIL import Image, ImageOps
+          from PIL import ImageChops
           im = ImageOps.exif_transpose(Image.open('/tmp/c')).convert('RGB')
+          bg = Image.new('RGB', im.size, im.getpixel((0, 0))); bb = ImageChops.difference(im, bg).convert('L').point(lambda v: 255 if v > 24 else 0).getbbox()
+          if bb: im = im.crop(bb)   # quitar el borde blanco
           if im.height > 600: im = im.resize((round(im.width * 600 / im.height), 600), Image.LANCZOS)
           im.save(sys.argv[1], quality=82); print('OK', sys.argv[1], im.size)" "src/covers/$id.jpg"
           done
