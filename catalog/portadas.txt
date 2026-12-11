@@ -1,0 +1,4 @@
+# Portadas de las colecciones (las descarga el workflow «Portadas» a src/covers/<id>.jpg)
+# id  url
+adrenalyn-liga-2010-11 https://image.armanax.com/upload/6/b4/6b4219dfc756a82136d83c6f6446fd19.jpg
+adrenalyn-euro-2012 https://www.euro-soccer-cards.com/88078-thickbox_default/Binder-Adrenalyn-XL-Uefa-Euro-2012-Starter-Pack-Panini.jpg

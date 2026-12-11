@@ -1,0 +1,23 @@
+# Descarga las portadas de catalog/portadas.txt a src/covers/<id>.jpg (600 px de alto)
+name: Portadas
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  covers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Descargar
+        run: |
+          mkdir -p src/covers
+          grep -v '^\s*#' catalog/portadas.txt | while read -r id url; do
+            [ -z "$id" ] && continue
+            curl -fsSL -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36" -o /tmp/c "$url" || { echo "FALLO $id"; continue; }
+            convert /tmp/c -auto-orient -resize x600\> -strip -quality 82 "src/covers/$id.jpg" && echo "OK $id $(identify -format '%wx%h' src/covers/$id.jpg)"
+          done
+      - name: Guardar
+        run: |
+          git config user.name avillar25; git config user.email avillar25@users.noreply.github.com
+          git add src/covers && git commit -m "Portadas de colecciones" && git push || echo "sin cambios"
