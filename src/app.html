@@ -294,7 +294,7 @@ const KIND = {
 
 /* =================== Estado =================== */
 const ui = { tab: localStorage.getItem('stock-tab') || 'lego', sub: { lego: 'have', dbz: 'have' }, q: { lego: '', dbz: '' }, sort: { lego: 'recent', dbz: 'recent' },
-  kinds: { lego: localStorage.getItem('stock-kind-lego') || localStorage.getItem('stock-lkind') || 'set', dbz: localStorage.getItem('stock-kind-dbz') || 'figura' }, cview: 'cols', kind: 'all', col: null, cf: 'all', cg: 'team', cq: '', rq: '' };
+  kinds: { lego: localStorage.getItem('stock-kind-lego') || localStorage.getItem('stock-lkind') || 'set', dbz: localStorage.getItem('stock-kind-dbz') || 'figura' }, cview: 'cols', kind: 'all', col: null, cf: 'all', cg: 'none', cq: '', rq: '' };
 let COLS_BASE = [];
 const colsAll = () => {
   const custom = Object.entries(Store.get('cols')).map(([id, c]) => ({ ...c, id, custom: true }));
@@ -780,7 +780,7 @@ function renderCromos() {
       <button class="poster" id="newcol"><div class="addposter">＋<br>Nueva colección</div></button></div>`}`;
   $('#view').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { ui.cview = b.dataset.v; renderCromos(); });
   $('#view').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { ui.kind = b.dataset.k; renderCromos(); });
-  $('#view').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { ui.col = b.dataset.c; ui.cf = 'all'; ui.cq = ''; { const c = colsAll().find(x => x.id === ui.col); ui.cg = localStorage.getItem('stock-cg-' + ui.col) || (c && c.group) || 'team'; } render(); scrollTo(0, 0); });
+  $('#view').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { ui.col = b.dataset.c; ui.cf = 'all'; ui.cq = ''; { const c = colsAll().find(x => x.id === ui.col); ui.cg = localStorage.getItem('stock-cg2-' + ui.col) || (c && c.group) || 'none'; } render(); scrollTo(0, 0); });
   const nc = $('#newcol'); if (nc) nc.onclick = () => editCol();
   bindRepes();
 }
@@ -842,7 +842,7 @@ function renderCol(c) {
     </div>
     <div class="tools">
       <input class="in search" id="cq" placeholder="Buscar jugador, equipo, nº…" value="${esc(ui.cq)}">
-      <select class="in" id="cg"><option value="team" ${ui.cg === 'team' ? 'selected' : ''}>Por equipo</option><option value="type" ${ui.cg === 'type' ? 'selected' : ''}>Por tipo de carta</option><option value="none" ${ui.cg === 'none' ? 'selected' : ''}>Por número</option></select>
+      <select class="in" id="cg"><option value="none" ${ui.cg === 'none' ? 'selected' : ''}>Por número</option><option value="team" ${ui.cg === 'team' ? 'selected' : ''}>Por equipo</option><option value="type" ${ui.cg === 'type' ? 'selected' : ''}>Por tipo de carta</option></select>
     </div>
     <div class="quick"><span class="small muted">Marcar rápido:</span><input class="in" id="qn" placeholder="Números: 12, 15, 200-210${c.cards.some(cd => /^LE/.test(cd[0])) ? ', LE1-LE5' : ''}" inputmode="text">
       <button class="btn sm pri" data-qm="have">Las tengo</button><button class="btn sm" data-qm="rep">+1 repetida</button><button class="btn sm ghost" data-qm="off">Quitar</button></div>
@@ -850,7 +850,7 @@ function renderCol(c) {
     ${c.note ? `<p class="muted small" style="margin-top:16px">${esc(c.note)}</p>` : ''}`;
   $('#back').onclick = () => { ui.col = null; render(); };
   $('#view').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { ui.cf = b.dataset.f; renderCol(c); });
-  $('#cg').onchange = e => { ui.cg = e.target.value; localStorage.setItem('stock-cg-' + c.id, ui.cg); renderCol(c); };
+  $('#cg').onchange = e => { ui.cg = e.target.value; localStorage.setItem('stock-cg2-' + c.id, ui.cg); renderCol(c); };
   const qi = $('#cq'); qi.oninput = () => { ui.cq = qi.value; const p = qi.selectionStart; renderCol(c); const n = $('#cq'); n.focus(); n.setSelectionRange(p, p); };
   $('#cgrid').onclick = async e => {
     const t = e.target.closest('.ct'); if (!t) return;

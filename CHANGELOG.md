@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.8.1
+- Cromos: todas las colecciones (también las que añadas) se ven por orden de número por defecto. «Por equipo» y «Por tipo de carta» siguen en el desplegable.
+
 ## v1.8.0
 - Cromos: las especiales (Limited Edition de la Euro 2012) ya no cuentan para el % de completado. La colección llega al 100 % con las numeradas y aparte se ve «⭐ Especiales: X de 53 · faltan N».
 - Portadas reales de los álbumes en las colecciones (Liga BBVA 2010-11 y Euro 2012). Si subes tu propia foto, se usa la tuya.
