@@ -37,6 +37,7 @@
   /* ---------- API para la app ---------- */
   const Store = {
     get(name) { return (docs[name] && docs[name].v) || {}; },
+    times(name) { return (docs[name] && docs[name].t) || {}; },
     val(name, key) { const d = docs[name]; return d ? d.v[key] : undefined; },
     names() { return Object.keys(docs); },
     set(name, key, value) {

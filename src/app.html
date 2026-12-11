@@ -770,7 +770,7 @@ function renderCromos() {
     ${ui.cview === 'cols' && kinds.length > 1 ? `<div class="seg" style="margin-bottom:12px">${['all', ...kinds].map(k => `<button class="${ui.kind === k ? 'on' : ''}" data-k="${k}">${k === 'all' ? 'Todas' : KIND[k].label}</button>`).join('')}</div>` : ''}
     ${ui.cview === 'repes' ? repesHtml(cols) : `
     <div class="stats"><div class="stat"><b>${tot.h.toLocaleString('es-ES')}</b><span>de ${tot.t.toLocaleString('es-ES')} cartas</span></div><div class="stat"><b>${(tot.t - tot.h).toLocaleString('es-ES')}</b><span>faltan</span></div><div class="stat"><b>${tot.r}</b><span>repetidas</span></div></div>
-    <div class="posters">${list.map(c => { const s = colStats(c); return `<button class="poster" data-c="${esc(c.id)}">${posterInner(c)}<div class="pname">${esc(c.name)}</div><div class="psub">${esc(c.year || '')} · ${s.have}/${s.total} · ${s.pct}%</div></button>`; }).join('')}
+    <div class="posters">${list.map(c => { const s = colStats(c); return `<button class="poster" data-c="${esc(c.id)}">${posterInner(c)}<div class="pname">${esc(c.name)}</div><div class="psub">${esc(c.year || '')} · ${s.have}/${s.total} · ${s.pct}%</div>${lastAdded(c) ? `<div class="psub">🕓 ${fts(lastAdded(c))}</div>` : ''}</button>`; }).join('')}
       <button class="poster" id="newcol"><div class="addposter">＋<br>Nueva colección</div></button></div>`}`;
   $('#view').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { ui.cview = b.dataset.v; renderCromos(); });
   $('#view').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { ui.kind = b.dataset.k; renderCromos(); });
@@ -787,7 +787,16 @@ function tileHtml(c, card, n, showRep) {
     ${n > 0 && (showRep || n > 1) ? `<span class="rp">${n > 1 ? `<button data-r="-1" title="Quitar repetida">−</button><em>×${n - 1}</em>` : ''}<button data-r="1" title="Añadir repetida">+</button></span>` : n > 0 ? `<span class="rp"><button data-r="1" title="Añadir repetida">+</button></span>` : ''}
   </div>`;
 }
-function setCount(c, no, n) { Store.set('cards-' + c.id, no, n > 0 ? n : null); }
+function setCount(c, no, n) { if (n > (marks(c.id)[no] || 0)) noteAdded(c); Store.set('cards-' + c.id, no, n > 0 ? n : null); }
+// Última revisión = cuándo se añadió el último cromo (o repetida) a la colección
+function noteAdded(c) { Store.set('cardlog', c.id, Date.now()); }
+function lastAdded(c) {
+  const v = Store.val('cardlog', c.id); if (v) return v;
+  const m = marks(c.id), t = Store.times('cards-' + c.id); let mx = 0;   // colecciones de antes: por la última marca guardada
+  for (const k of Object.keys(m)) if ((t[k] || 0) > mx) mx = t[k];
+  return mx || null;
+}
+const fts = ms => ms ? new Date(ms).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 function renderCol(c) {
   const m = marks(c.id), s = colStats(c);
   const q = norm(ui.cq);
@@ -819,6 +828,7 @@ function renderCol(c) {
       <div style="flex:1;min-width:0"><div class="muted small">${esc([c.publisher, KIND[c.kind || 'otra'].label, c.year].filter(Boolean).join(' · '))}</div><h2>${esc(c.name)}</h2>
         <div class="prog"><i style="width:${s.pct}%"></i></div>
         <div class="small"><b>${s.have}</b> de ${s.total} · <b>${s.pct}%</b> · faltan <b>${s.miss}</b> · repetidas <b>${s.rep}</b></div>
+        <div class="small muted" style="margin-top:4px">🕓 Última revisión: ${lastAdded(c) ? fts(lastAdded(c)) : 'todavía sin cromos'}</div>
         <div class="row" style="margin-top:8px"><button class="btn sm" id="copyMiss">📋 Copiar faltas</button><button class="btn sm ghost" id="colMenu">⋯ Más</button></div></div></div>
     <div class="tools" style="margin-top:0">
       <div class="chips">${[['all', 'Todas', s.total], ['miss', 'Me faltan', s.miss], ['have', 'Las tengo', s.have], ['rep', 'Repetidas', s.rep]].map(([k, l, n]) => `<button class="chip ${ui.cf === k ? 'on' : ''}" data-f="${k}">${l} · ${n}</button>`).join('')}</div>
@@ -846,6 +856,7 @@ function renderCol(c) {
     const nos = parseNums($('#qn').value, c); if (!nos.length) { toast('Escribe números que existan en la colección'); return; }
     const mm = marks(c.id), o = {};
     for (const no of nos) { const n = mm[no] || 0; o[no] = b.dataset.qm === 'have' ? Math.max(1, n) : b.dataset.qm === 'rep' ? Math.max(1, n) + (n > 0 ? 1 : 0) : null; }
+    if (b.dataset.qm !== 'off') noteAdded(c);
     Store.setMany('cards-' + c.id, o);
     toast(`${nos.length} carta${nos.length > 1 ? 's' : ''} ${b.dataset.qm === 'have' ? 'marcadas' : b.dataset.qm === 'rep' ? 'con repetida' : 'quitadas'}`);
     $('#qn').value = '';
@@ -908,7 +919,7 @@ function colMenu(c) {
     if (k === 'cover') { const f = await pickFile('image/*'); if (!f) return; Store.setMany('cover-' + c.id, { d: await shrink(f, 600, .82) }); close(); }
     if (k === 'nocover') { Store.setMany('cover-' + c.id, { d: null }); close(); }
     if (k === 'edit') { close(); editCol(c); }
-    if (k === 'all' && await confirmBox('¿Marcar las ' + c.cards.length + ' cartas como que las tienes? (las repetidas se mantienen)')) { const mm = marks(c.id), o = {}; c.cards.forEach(cd => { o[cd[0]] = Math.max(1, mm[cd[0]] || 0); }); Store.setMany('cards-' + c.id, o); close(); }
+    if (k === 'all' && await confirmBox('¿Marcar las ' + c.cards.length + ' cartas como que las tienes? (las repetidas se mantienen)')) { const mm = marks(c.id), o = {}; c.cards.forEach(cd => { o[cd[0]] = Math.max(1, mm[cd[0]] || 0); }); noteAdded(c); Store.setMany('cards-' + c.id, o); close(); }
     if (k === 'reset' && await confirmBox('¿Desmarcar todas las cartas de esta colección (también las repetidas)?', 'Desmarcar', 'red')) { const o = {}; Object.keys(marks(c.id)).forEach(no => o[no] = null); Store.setMany('cards-' + c.id, o); close(); }
     if (k === 'hide' && await confirmBox(c.custom ? '¿Borrar esta colección?' : '¿Ocultar esta colección? Tus marcas se guardan (puedes volver a mostrarla en Ajustes).', c.custom ? 'Borrar' : 'Ocultar', 'red')) {
       if (c.custom) Store.set('cols', c.id, null); else Store.set('colhide', c.id, true);

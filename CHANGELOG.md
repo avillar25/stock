@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.7.1
+- Cromos: cada colección muestra la fecha de la última revisión (cuándo añadiste el último cromo o repetida), en la portada y dentro de la colección.
+
 ## v1.7.0
 - Actualizaciones automáticas en el móvil: al abrir la app (o al volver a ella) mira si hay versión nueva, la descarga sola y abre la ventana de Android, donde solo pulsas «Actualizar». Tus datos se mantienen. La primera vez Android te pide permitir «Instalar apps de esta fuente» para Stock.
 - En la web la versión nueva se aplica sola al abrirla.
