@@ -302,10 +302,16 @@ const colsAll = () => {
   return [...COLS_BASE, ...custom].filter(c => !hidden[c.id]);
 };
 const marks = id => Store.get('cards-' + id);
+// Las especiales (p. ej. Limited Edition) son un extra: no cuentan para el % de completado
+const isExtra = (c, card) => (c.extra || []).includes(card[3]);
 function colStats(c) {
-  const m = marks(c.id); let have = 0, rep = 0;
-  for (const card of c.cards) { const n = m[card[0]] || 0; if (n > 0) { have++; rep += n - 1; } }
-  return { total: c.cards.length, have, miss: c.cards.length - have, rep, pct: c.cards.length ? Math.round(have * 1000 / c.cards.length) / 10 : 0 };
+  const m = marks(c.id); let have = 0, rep = 0, total = 0, xt = 0, xh = 0;
+  for (const card of c.cards) {
+    const n = m[card[0]] || 0; if (n > 0) rep += n - 1;
+    if (isExtra(c, card)) { xt++; if (n > 0) xh++; } else { total++; if (n > 0) have++; }
+  }
+  const pc = (a, b) => b ? Math.round(a * 1000 / b) / 10 : 0;
+  return { total, have, miss: total - have, rep, pct: pc(have, total), xt, xh, xmiss: xt - xh, xpct: pc(xh, xt), all: total + xt, allHave: have + xh };
 }
 const items = (sec, st) => Object.entries(Store.get(sec)).map(([id, it]) => ({ ...it, id })).filter(it => !st || it.status === st);
 function imgOf(sec, it) {
@@ -752,7 +758,7 @@ async function importPdfDbz() {
 
 /* =================== Cromos =================== */
 function posterInner(c, big) {
-  const cover = Store.val('cover-' + c.id, 'd');
+  const cover = Store.val('cover-' + c.id, 'd') || c.cover;
   const s = colStats(c), col = c.colors || ['#2b3445', '#4c5a75', '#e5a00d'];
   const inner = cover ? `<img src="${cover}" alt="">`
     : `<div class="gen" style="background:linear-gradient(155deg,${col[0]},${col[1]});color:#fff">
@@ -770,7 +776,7 @@ function renderCromos() {
     ${ui.cview === 'cols' && kinds.length > 1 ? `<div class="seg" style="margin-bottom:12px">${['all', ...kinds].map(k => `<button class="${ui.kind === k ? 'on' : ''}" data-k="${k}">${k === 'all' ? 'Todas' : KIND[k].label}</button>`).join('')}</div>` : ''}
     ${ui.cview === 'repes' ? repesHtml(cols) : `
     <div class="stats"><div class="stat"><b>${tot.h.toLocaleString('es-ES')}</b><span>de ${tot.t.toLocaleString('es-ES')} cartas</span></div><div class="stat"><b>${(tot.t - tot.h).toLocaleString('es-ES')}</b><span>faltan</span></div><div class="stat"><b>${tot.r}</b><span>repetidas</span></div></div>
-    <div class="posters">${list.map(c => { const s = colStats(c); return `<button class="poster" data-c="${esc(c.id)}">${posterInner(c)}<div class="pname">${esc(c.name)}</div><div class="psub">${esc(c.year || '')} · ${s.have}/${s.total} · ${s.pct}%</div>${lastAdded(c) ? `<div class="psub">🕓 ${fts(lastAdded(c))}</div>` : ''}</button>`; }).join('')}
+    <div class="posters">${list.map(c => { const s = colStats(c); return `<button class="poster" data-c="${esc(c.id)}">${posterInner(c)}<div class="pname">${esc(c.name)}</div><div class="psub">${esc(c.year || '')} · ${s.have}/${s.total} · ${s.pct}%</div>${s.xt ? `<div class="psub">⭐ Especiales ${s.xh}/${s.xt}</div>` : ''}${lastAdded(c) ? `<div class="psub">🕓 ${fts(lastAdded(c))}</div>` : ''}</button>`; }).join('')}
       <button class="poster" id="newcol"><div class="addposter">＋<br>Nueva colección</div></button></div>`}`;
   $('#view').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { ui.cview = b.dataset.v; renderCromos(); });
   $('#view').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { ui.kind = b.dataset.k; renderCromos(); });
@@ -828,10 +834,11 @@ function renderCol(c) {
       <div style="flex:1;min-width:0"><div class="muted small">${esc([c.publisher, KIND[c.kind || 'otra'].label, c.year].filter(Boolean).join(' · '))}</div><h2>${esc(c.name)}</h2>
         <div class="prog"><i style="width:${s.pct}%"></i></div>
         <div class="small"><b>${s.have}</b> de ${s.total} · <b>${s.pct}%</b> · faltan <b>${s.miss}</b> · repetidas <b>${s.rep}</b></div>
+        ${s.xt ? `<div class="small" style="margin-top:2px">⭐ Especiales (no cuentan para el %): <b>${s.xh}</b> de ${s.xt} · <b>${s.xpct}%</b> · faltan <b>${s.xmiss}</b></div>` : ''}
         <div class="small muted" style="margin-top:4px">🕓 Última revisión: ${lastAdded(c) ? fts(lastAdded(c)) : 'todavía sin cromos'}</div>
         <div class="row" style="margin-top:8px"><button class="btn sm" id="copyMiss">📋 Copiar faltas</button><button class="btn sm ghost" id="colMenu">⋯ Más</button></div></div></div>
     <div class="tools" style="margin-top:0">
-      <div class="chips">${[['all', 'Todas', s.total], ['miss', 'Me faltan', s.miss], ['have', 'Las tengo', s.have], ['rep', 'Repetidas', s.rep]].map(([k, l, n]) => `<button class="chip ${ui.cf === k ? 'on' : ''}" data-f="${k}">${l} · ${n}</button>`).join('')}</div>
+      <div class="chips">${[['all', 'Todas', s.all], ['miss', 'Me faltan', s.miss + s.xmiss], ['have', 'Las tengo', s.allHave], ['rep', 'Repetidas', s.rep]].map(([k, l, n]) => `<button class="chip ${ui.cf === k ? 'on' : ''}" data-f="${k}">${l} · ${n}</button>`).join('')}</div>
     </div>
     <div class="tools">
       <input class="in search" id="cq" placeholder="Buscar jugador, equipo, nº…" value="${esc(ui.cq)}">

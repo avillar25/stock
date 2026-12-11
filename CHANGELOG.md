@@ -1,5 +1,9 @@
 # Cambios
 
+## v1.8.0
+- Cromos: las especiales (Limited Edition de la Euro 2012) ya no cuentan para el % de completado. La colección llega al 100 % con las numeradas y aparte se ve «⭐ Especiales: X de 53 · faltan N».
+- Portadas reales de los álbumes en las colecciones (Liga BBVA 2010-11 y Euro 2012). Si subes tu propia foto, se usa la tuya.
+
 ## v1.7.1
 - Cromos: cada colección muestra la fecha de la última revisión (cuándo añadiste el último cromo o repetida), en la portada y dentro de la colección.
 

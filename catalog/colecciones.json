@@ -25,7 +25,8 @@
       "NIDOL": "Nuevo Ídolo",
       "NSCK": "Nuevo Súper Crack"
     },
-    "note": "489 cartas: 360 de la primera edición + especiales + actualizaciones. Las Edición Limitada y firmadas no van numeradas."
+    "note": "489 cartas: 360 de la primera edición + especiales + actualizaciones. Las Edición Limitada y firmadas no van numeradas.",
+    "cover": "covers/adrenalyn-liga-2010-11.jpg"
   },
   {
     "id": "adrenalyn-euro-2012",
@@ -50,6 +51,10 @@
       "LE": "Limited Edition"
     },
     "note": "305 cartas numeradas (versión internacional) + 53 Limited Edition al final (LE1–LE53; no llevan número en la carta, van por orden de país).",
-    "group": "none"
+    "group": "none",
+    "cover": "covers/adrenalyn-euro-2012.jpg",
+    "extra": [
+      "LE"
+    ]
   }
 ]
