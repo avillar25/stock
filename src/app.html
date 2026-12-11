@@ -1065,11 +1065,22 @@ fetch('colecciones.json', { cache: 'no-cache' }).then(r => r.json()).catch(() =>
   // Cambio de nombre: la 2ª hoja del Excel es Dragon Ball Daima (conserva todo lo demás)
   const ren = Object.entries(Store.get('dbz')).filter(([, v]) => v && v.serie === 'UDM Burst (2ª hoja)');
   if (ren.length) Store.setMany('dbz', Object.fromEntries(ren.map(([k, v]) => [k, { ...v, serie: 'Dragon Ball Daima', line: String(v.line).replace('UDM Burst (2ª hoja)', 'Dragon Ball Daima') }])));
+  // La colección de Liga era la 2011-12 (no la 2010-11): pasa las marcas, la portada propia y la fecha (mismos números)
+  migrateLiga();
   Store.on(() => render());
   Store.badge();
   render();
   openFromHash();
 });
+function migrateLiga() {
+  const OLD = 'adrenalyn-liga-2010-11', NEW = 'adrenalyn-liga-2011-12', om = Store.get('cards-' + OLD);
+  if (Object.keys(om).length && !Object.keys(Store.get('cards-' + NEW)).length) {
+    Store.setMany('cards-' + NEW, Object.fromEntries(Object.entries(om).filter(([k]) => /^\d+$/.test(k) && +k <= 528)));
+    Store.setMany('cards-' + OLD, Object.fromEntries(Object.keys(om).map(k => [k, null])));
+    const cv = Store.val('cover-' + OLD, 'd'); if (cv) { Store.set('cover-' + NEW, 'd', cv); Store.set('cover-' + OLD, 'd', null); }
+    const lg = Store.val('cardlog', OLD); if (lg) Store.set('cardlog', NEW, lg);
+  }
+}
 if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname !== 'localhost') navigator.serviceWorker.register('sw.js');
 
 /* =================== Aviso de versión nueva =================== */

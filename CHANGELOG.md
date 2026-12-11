@@ -1,5 +1,10 @@
 # Cambios
 
+## v1.9.0
+- La colección de Liga es la Adrenalyn XL Liga BBVA 2011-12 (no la 2010-11): 528 cartas numeradas con la actualización (Plus Entrenador 509–528 incluidos) y 10 Edición Especial aparte (Cazorla, Víctor Valdés, Rami, Diego, Alexis, Xabi Alonso, Coentrão, Piqué, Pedro y Marcelo).
+- Portada oficial del archivador 2011-12.
+- Si ya habías marcado cartas en la colección anterior, pasan a esta con el mismo número.
+
 ## v1.8.2
 - Liga BBVA 2010-11: el año va en el título y se añaden al final las 8 Edición Especial (EE1–EE8), que cuentan como especiales, fuera del %.
 

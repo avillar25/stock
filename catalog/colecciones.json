@@ -1,11 +1,11 @@
 [
   {
-    "id": "adrenalyn-liga-2010-11",
-    "name": "Adrenalyn XL Liga BBVA 2010-11",
-    "year": "2010-11",
+    "id": "adrenalyn-liga-2011-12",
+    "name": "Adrenalyn XL Liga BBVA 2011-12",
+    "year": "2011-12",
     "kind": "futbol",
     "publisher": "Panini",
-    "file": "liga-2010-11.txt",
+    "file": "liga-2011-12.txt",
     "colors": [
       "#0a2a6b",
       "#1d63d8",
@@ -15,19 +15,24 @@
       "": "Básica",
       "STAR": "Star",
       "JUG": "Jugón",
+      "PD": "Plus Defensa",
+      "PJ": "Plus Junior",
       "PTZ": "Porterazo",
       "IDOL": "Ídolo",
       "SCK": "Súper Crack",
       "BDO": "Balón de Oro",
       "ACT": "Actualización",
       "NF": "Nuevo Fichaje",
-      "PD": "Actualización (PD)",
+      "NPD": "Nuevo Plus Defensa",
+      "NPJ": "Nuevo Plus Junior",
       "NIDOL": "Nuevo Ídolo",
       "NSCK": "Nuevo Súper Crack",
+      "NBDO": "Nuevo Balón de Oro",
+      "MGR": "Plus Entrenador",
       "EE": "Edición Especial"
     },
-    "note": "489 cartas numeradas (360 de la primera edición + especiales + Adrenalyn Plus) y 8 Edición Especial sin número al final (EE1–EE8, incluidas las 3 de la promoción BBVA).",
-    "cover": "covers/adrenalyn-liga-2010-11.jpg",
+    "note": "528 cartas numeradas (448 de la primera edición + 80 de Adrenalyn Plus: actualizaciones, nuevos fichajes, nuevos ídolos y súper cracks, nuevo Balón de Oro y Plus Entrenador) y 10 Edición Especial sin número al final (EE1–EE10).",
+    "cover": "covers/adrenalyn-liga-2011-12.jpg",
     "extra": [
       "EE"
     ]

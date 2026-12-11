@@ -1,0 +1,538 @@
+1|Gorka Iraizoz|Athletic Club
+2|Iraola|Athletic Club
+3|San José|Athletic Club
+4|Ekiza|Athletic Club
+5|Amorebieta|Athletic Club
+6|Aurtenetxe|Athletic Club
+7|De Marcos|Athletic Club
+8|Javi Martínez|Athletic Club
+9|Gurpegui|Athletic Club
+10|Iturraspe|Athletic Club
+11|Ander Herrera|Athletic Club|JUG
+12|Susaeta|Athletic Club
+13|David López|Athletic Club
+14|Gabilondo|Athletic Club
+15|Muniain|Athletic Club
+16|Llorente|Athletic Club|STAR
+17|Toquero|Athletic Club
+18|Igor Martínez|Athletic Club
+19|Courtois|Atlético de Madrid
+20|Sílvio|Atlético de Madrid
+21|Perea|Atlético de Madrid
+22|Miranda|Atlético de Madrid
+23|Godín|Atlético de Madrid
+24|Domínguez|Atlético de Madrid
+25|Filipe|Atlético de Madrid
+26|Antonio López|Atlético de Madrid
+27|Mario Suárez|Atlético de Madrid
+28|Gabi|Atlético de Madrid
+29|Koke|Atlético de Madrid
+30|Tiago|Atlético de Madrid
+31|Diego|Atlético de Madrid|JUG
+32|Arda Turan|Atlético de Madrid
+33|Salvio|Atlético de Madrid
+34|Adrián|Atlético de Madrid
+35|Falcao|Atlético de Madrid|STAR
+36|Reyes|Atlético de Madrid
+37|Víctor Valdés|FC Barcelona
+38|Dani Alves|FC Barcelona
+39|Piqué|FC Barcelona
+40|Puyol|FC Barcelona
+41|Abidal|FC Barcelona
+42|Maxwell|FC Barcelona
+43|Adriano|FC Barcelona
+44|Mascherano|FC Barcelona
+45|Sergio Busquets|FC Barcelona
+46|Keita|FC Barcelona
+47|Xavi|FC Barcelona
+48|Cesc Fàbregas|FC Barcelona
+49|Thiago|FC Barcelona
+50|Iniesta|FC Barcelona|JUG
+51|Alexis Sánchez|FC Barcelona
+52|Messi|FC Barcelona|STAR
+53|David Villa|FC Barcelona
+54|Pedro|FC Barcelona
+55|Casto|Real Betis
+56|Chica|Real Betis
+57|Mario|Real Betis
+58|Ustaritz|Real Betis
+59|Dorado|Real Betis
+60|Amaya|Real Betis
+61|Nacho|Real Betis
+62|Iriney|Real Betis
+63|Matilla|Real Betis
+64|Beñat|Real Betis
+65|Salva Sevilla|Real Betis|JUG
+66|Vadillo|Real Betis
+67|Cañas|Real Betis
+68|Jefferson Montero|Real Betis
+69|Jorge Molina|Real Betis
+70|Jonathan Pereira|Real Betis
+71|Santa Cruz|Real Betis|STAR
+72|Rubén Castro|Real Betis
+73|Cristian Álvarez|RCD Espanyol
+74|Javi López|RCD Espanyol
+75|Raúl Rodríguez|RCD Espanyol
+76|Jordi Amat|RCD Espanyol
+77|Forlín|RCD Espanyol
+78|Héctor Moreno|RCD Espanyol
+79|Dídac|RCD Espanyol
+80|Baena|RCD Espanyol
+81|Romaric|RCD Espanyol
+82|Javi Márquez|RCD Espanyol|JUG
+83|Verdú|RCD Espanyol|STAR
+84|Weiss|RCD Espanyol
+85|Dátolo|RCD Espanyol
+86|Albín|RCD Espanyol
+87|Sergio García|RCD Espanyol
+88|Pandiani|RCD Espanyol
+89|Álvaro|RCD Espanyol
+90|Thievy|RCD Espanyol
+91|Moyá|Getafe CF
+92|Valera|Getafe CF
+93|Torres|Getafe CF
+94|Lopo|Getafe CF
+95|Díaz|Getafe CF
+96|Masisela|Getafe CF
+97|Mané|Getafe CF
+98|Lacen|Getafe CF
+99|Rubén Pérez|Getafe CF
+100|Casquero|Getafe CF
+101|Juan Rodríguez|Getafe CF
+102|Pedro León|Getafe CF|STAR
+103|Pedro Ríos|Getafe CF
+104|Diego Castro|Getafe CF|JUG
+105|Barrada|Getafe CF
+106|Güiza|Getafe CF
+107|Miku|Getafe CF
+108|Sarabia|Getafe CF
+109|Roberto|Granada CF
+110|Nyom|Granada CF
+111|Diakhaté|Granada CF
+112|Mainz|Granada CF
+113|Íñigo López|Granada CF
+114|Siqueira|Granada CF
+115|Moisés Hurtado|Granada CF
+116|Yebda|Granada CF
+117|Mikel Rico|Granada CF
+118|Abel Gómez|Granada CF
+119|Fran Rico|Granada CF
+120|Carlos Martins|Granada CF
+121|Romero|Granada CF
+122|Jara|Granada CF
+123|Uche|Granada CF|JUG
+124|Geijo|Granada CF
+125|Ighalo|Granada CF
+126|Dani Benítez|Granada CF|STAR
+127|Munúa|Levante UD
+128|Javi Venta|Levante UD
+129|Pedro López|Levante UD
+130|Ballesteros|Levante UD
+131|Nano|Levante UD
+132|Del Horno|Levante UD
+133|Juanfran|Levante UD
+134|Iborra|Levante UD
+135|Xavi Torres|Levante UD|JUG
+136|Pallardó|Levante UD
+137|Farinós|Levante UD
+138|Valdo|Levante UD
+139|El Zhar|Levante UD
+140|Juanlu|Levante UD
+141|Barkero|Levante UD
+142|Rubén Suárez|Levante UD
+143|Koné|Levante UD|STAR
+144|Aranda|Levante UD
+145|Casillas|Real Madrid
+146|Sergio Ramos|Real Madrid
+147|Arbeloa|Real Madrid
+148|Pepe|Real Madrid
+149|Ricardo Carvalho|Real Madrid
+150|Albiol|Real Madrid
+151|Marcelo|Real Madrid
+152|Xabi Alonso|Real Madrid
+153|Khedira|Real Madrid
+154|Coentrão|Real Madrid
+155|Sahin|Real Madrid
+156|Özil|Real Madrid|JUG
+157|Kaká|Real Madrid
+158|Di María|Real Madrid
+159|Cristiano Ronaldo|Real Madrid|STAR
+160|Benzema|Real Madrid
+161|Higuaín|Real Madrid
+162|Callejón|Real Madrid
+163|Caballero|Málaga CF
+164|Jesús Gámez|Málaga CF
+165|Sergio Sánchez|Málaga CF
+166|Demichelis|Málaga CF
+167|Mathijsen|Málaga CF
+168|Nacho Monreal|Málaga CF
+169|Eliseu|Málaga CF
+170|Toulalan|Málaga CF
+171|Apoño|Málaga CF
+172|Duda|Málaga CF
+173|Maresca|Málaga CF
+174|Joaquín|Málaga CF|JUG
+175|Cazorla|Málaga CF|STAR
+176|Buonanotte|Málaga CF
+177|Baptista|Málaga CF
+178|Seba Fernández|Málaga CF
+179|Van Nistelrooy|Málaga CF
+180|Rondón|Málaga CF
+181|Aouate|RCD Mallorca
+182|Zuiverloon|RCD Mallorca
+183|Cendrós|RCD Mallorca
+184|Ramis|RCD Mallorca
+185|Nunes|RCD Mallorca
+186|Chico|RCD Mallorca
+187|Cáceres|RCD Mallorca
+188|Martí|RCD Mallorca
+189|Tissone|RCD Mallorca
+190|Pina|RCD Mallorca
+191|Tejera|RCD Mallorca|JUG
+192|Nsue|RCD Mallorca|STAR
+193|Pereira|RCD Mallorca
+194|Castro|RCD Mallorca
+195|Aki|RCD Mallorca
+196|Alfaro|RCD Mallorca
+197|Hemed|RCD Mallorca
+198|Víctor|RCD Mallorca
+199|Andrés|CA Osasuna
+200|Marc Bertrán|CA Osasuna
+201|Damiá|CA Osasuna
+202|Miguel Flaño|CA Osasuna
+203|Sergio|CA Osasuna
+204|Roversio|CA Osasuna
+205|Raitala|CA Osasuna
+206|Lolo|CA Osasuna
+207|Raúl García|CA Osasuna|STAR
+208|Puñal|CA Osasuna
+209|Nekounam|CA Osasuna
+210|Cejudo|CA Osasuna|JUG
+211|Lamah|CA Osasuna
+212|Masoud|CA Osasuna
+213|Lekic|CA Osasuna
+214|Sola|CA Osasuna
+215|Nino|CA Osasuna
+216|Ibrahima|CA Osasuna
+217|Toño|Racing de Santander|STAR
+218|Francis|Racing de Santander
+219|Álvaro|Racing de Santander
+220|Marc Torrejón|Racing de Santander
+221|Bernardo|Racing de Santander
+222|Domingo Cisma|Racing de Santander
+223|Christian Fernández|Racing de Santander
+224|Colsa|Racing de Santander
+225|Diop|Racing de Santander
+226|Tziolis|Racing de Santander
+227|Adrián|Racing de Santander
+228|Kennedy|Racing de Santander|JUG
+229|Jairo|Racing de Santander
+230|Serrano|Racing de Santander
+231|Acosta|Racing de Santander
+232|Stuani|Racing de Santander
+233|Ariel|Racing de Santander
+234|Munitis|Racing de Santander
+235|Cobeño|Rayo Vallecano
+236|Tito|Rayo Vallecano
+237|Arribas|Rayo Vallecano
+238|Jordi|Rayo Vallecano
+239|Labaka|Rayo Vallecano
+240|Casado|Rayo Vallecano
+241|Raúl Bravo|Rayo Vallecano
+242|Javi Fuego|Rayo Vallecano
+243|Movilla|Rayo Vallecano
+244|Trashorras|Rayo Vallecano|JUG
+245|Michel|Rayo Vallecano
+246|Michu|Rayo Vallecano
+247|Botelho|Rayo Vallecano
+248|Pacheco|Rayo Vallecano
+249|Piti|Rayo Vallecano
+250|Tamudo|Rayo Vallecano|STAR
+251|Lass|Rayo Vallecano
+252|Delibasic|Rayo Vallecano
+253|Bravo|Real Sociedad
+254|Carlos Martínez|Real Sociedad
+255|Dani Estrada|Real Sociedad
+256|Demidov|Real Sociedad
+257|Íñigo Martínez|Real Sociedad
+258|Mikel González|Real Sociedad
+259|De La Bella|Real Sociedad
+260|Cadamuro|Real Sociedad
+261|Mariga|Real Sociedad
+262|Illarramendi|Real Sociedad
+263|Aranburu|Real Sociedad
+264|Xabi Prieto|Real Sociedad|STAR
+265|Zurutuza|Real Sociedad
+266|Griezmann|Real Sociedad|JUG
+267|Ifrán|Real Sociedad
+268|Agirretxe|Real Sociedad
+269|Llorente|Real Sociedad
+270|Vela|Real Sociedad
+271|Javi Varas|Sevilla FC
+272|Coke|Sevilla FC
+273|Cáceres|Sevilla FC
+274|Escudé|Sevilla FC
+275|Spahić|Sevilla FC
+276|Alexis|Sevilla FC
+277|Fernando Navarro|Sevilla FC
+278|Medel|Sevilla FC
+279|Fazio|Sevilla FC
+280|Trochowski|Sevilla FC
+281|Rakitić|Sevilla FC|JUG
+282|Campaña|Sevilla FC
+283|Jesús Navas|Sevilla FC|STAR
+284|Armenteros|Sevilla FC
+285|Manu Del Moral|Sevilla FC
+286|Kanouté|Sevilla FC
+287|Negredo|Sevilla FC
+288|Perotti|Sevilla FC
+289|Juan Pablo|Sporting de Gijón
+290|Lora|Sporting de Gijón
+291|Damián Suárez|Sporting de Gijón
+292|Iván Hernández|Sporting de Gijón
+293|Botía|Sporting de Gijón|STAR
+294|Gregory|Sporting de Gijón
+295|Canella|Sporting de Gijón
+296|Eguren|Sporting de Gijón
+297|Rivera|Sporting de Gijón|JUG
+298|Nacho Cases|Sporting de Gijón
+299|Sergio Álvarez|Sporting de Gijón
+300|De Las Cuevas|Sporting de Gijón
+301|André Castro|Sporting de Gijón
+302|Ayoze|Sporting de Gijón
+303|Trejo|Sporting de Gijón
+304|Nacho Novo|Sporting de Gijón
+305|Barral|Sporting de Gijón
+306|Sangoy|Sporting de Gijón
+307|Guaita|Valencia CF
+308|Miguel|Valencia CF
+309|Bruno|Valencia CF
+310|Rami|Valencia CF
+311|Víctor Ruiz|Valencia CF
+312|Mathieu|Valencia CF
+313|Jordi Alba|Valencia CF
+314|Albelda|Valencia CF
+315|Topal|Valencia CF
+316|Tino Costa|Valencia CF
+317|Banega|Valencia CF|JUG
+318|Canales|Valencia CF
+319|Feghouli|Valencia CF
+320|Pablo Hernández|Valencia CF
+321|Jonas|Valencia CF
+322|Soldado|Valencia CF|STAR
+323|Aduriz|Valencia CF
+324|Piatti|Valencia CF
+325|Diego López|Villarreal CF
+326|Ángel|Villarreal CF
+327|Mario|Villarreal CF
+328|Zapata|Villarreal CF
+329|Musacchio|Villarreal CF
+330|Gonzalo Rodríguez|Villarreal CF
+331|Catalá|Villarreal CF
+332|Joan Oriol|Villarreal CF
+333|Marchena|Villarreal CF
+334|Marcos Senna|Villarreal CF
+335|Bruno|Villarreal CF
+336|Borja Valero|Villarreal CF|JUG
+337|Cani|Villarreal CF
+338|De Guzmán|Villarreal CF
+339|Camuñas|Villarreal CF
+340|Nilmar|Villarreal CF
+341|Rossi|Villarreal CF|STAR
+342|Marco Ruben|Villarreal CF
+343|Roberto|Real Zaragoza
+344|Juárez|Real Zaragoza
+345|Mateos|Real Zaragoza
+346|Da Silva|Real Zaragoza
+347|Lanzaro|Real Zaragoza
+348|Paredes|Real Zaragoza
+349|Abraham|Real Zaragoza
+350|Ponzio|Real Zaragoza
+351|Fernando Meira|Real Zaragoza
+352|Zuculini|Real Zaragoza
+353|Antonio Tomás|Real Zaragoza
+354|Rubén Micael|Real Zaragoza
+355|Lafita|Real Zaragoza|JUG
+356|Edu Oriol|Real Zaragoza
+357|Barrera|Real Zaragoza
+358|Luis García|Real Zaragoza
+359|Hélder Postiga|Real Zaragoza|STAR
+360|Juan Carlos|Real Zaragoza
+361|Filipe|Atlético de Madrid|PD
+362|Mascherano|FC Barcelona|PD
+363|Arbeloa|Real Madrid|PD
+364|Toulalan|Málaga CF|PD
+365|Medel|Sevilla FC|PD
+366|Botía|Sporting de Gijón|PD
+367|Diego Alves|Valencia CF|PD
+368|Víctor Ruiz|Valencia CF|PD
+369|Bruno|Villarreal CF|PD
+370|Muniain|Athletic Club|PJ
+371|Courtois|Atlético de Madrid|PJ
+372|Koke|Atlético de Madrid|PJ
+373|Thiago|FC Barcelona|PJ
+374|Álvaro|RCD Espanyol|PJ
+375|Varane|Real Madrid|PJ
+376|Íñigo Martínez|Real Sociedad|PJ
+377|Griezmann|Real Sociedad|PJ
+378|Canales|Valencia CF|PJ
+379|Gorka Iraizoz|Athletic Club|PTZ
+380|Caballero|Málaga CF|PTZ
+381|Aouate|RCD Mallorca|PTZ
+382|Toño|Racing de Santander|PTZ
+383|Bravo|Real Sociedad|PTZ
+384|Javi Varas|Sevilla FC|PTZ
+385|Guaita|Valencia CF|PTZ
+386|Diego López|Villarreal CF|PTZ
+387|Roberto|Real Zaragoza|PTZ
+388|Iraola|Athletic Club|IDOL
+389|Ander Herrera|Athletic Club|IDOL
+390|Domínguez|Atlético de Madrid|IDOL
+391|Reyes|Atlético de Madrid|IDOL
+392|Puyol|FC Barcelona|IDOL
+393|Abidal|FC Barcelona|IDOL
+394|Beñat|Real Betis|IDOL
+395|Santa Cruz|Real Betis|IDOL
+396|Dídac|RCD Espanyol|IDOL
+397|Verdú|RCD Espanyol|IDOL
+398|Díaz|Getafe CF|IDOL
+399|Pedro León|Getafe CF|IDOL
+400|Mainz|Granada CF|IDOL
+401|Dani Benítez|Granada CF|IDOL
+402|Ballesteros|Levante UD|IDOL
+403|Koné|Levante UD|IDOL
+404|Kaká|Real Madrid|IDOL
+405|Benzema|Real Madrid|IDOL
+406|Jesús Gámez|Málaga CF|IDOL
+407|Van Nistelrooy|Málaga CF|IDOL
+408|Nunes|RCD Mallorca|IDOL
+409|Nsue|RCD Mallorca|IDOL
+410|Raúl García|CA Osasuna|IDOL
+411|Lamah|CA Osasuna|IDOL
+412|Colsa|Racing de Santander|IDOL
+413|Munitis|Racing de Santander|IDOL
+414|Movilla|Rayo Vallecano|IDOL
+415|Michu|Rayo Vallecano|IDOL
+416|Aranburu|Real Sociedad|IDOL
+417|Xabi Prieto|Real Sociedad|IDOL
+418|Kanouté|Sevilla FC|IDOL
+419|Negredo|Sevilla FC|IDOL
+420|Canella|Sporting de Gijón|IDOL
+421|Barral|Sporting de Gijón|IDOL
+422|Banega|Valencia CF|IDOL
+423|Piatti|Valencia CF|IDOL
+424|Borja Valero|Villarreal CF|IDOL
+425|Nilmar|Villarreal CF|IDOL
+426|Ponzio|Real Zaragoza|IDOL
+427|Lafita|Real Zaragoza|IDOL
+428|Javi Martínez|Athletic Club|SCK
+429|Fernando Llorente|Athletic Club|SCK
+430|Falcao|Atlético de Madrid|SCK
+431|Dani Alves|FC Barcelona|SCK
+432|Sergio Busquets|FC Barcelona|SCK
+433|Xavi|FC Barcelona|SCK
+434|Cesc Fàbregas|FC Barcelona|SCK
+435|David Villa|FC Barcelona|SCK
+436|Iker Casillas|Real Madrid|SCK
+437|Sergio Ramos|Real Madrid|SCK
+438|Pepe|Real Madrid|SCK
+439|Mesut Özil|Real Madrid|SCK
+440|Ángel Di María|Real Madrid|SCK
+441|Gonzalo Higuaín|Real Madrid|SCK
+442|Baptista|Málaga CF|SCK
+443|Jesús Navas|Sevilla FC|SCK
+444|Roberto Soldado|Valencia CF|SCK
+445|Giuseppe Rossi|Villarreal CF|SCK
+446|Andrés Iniesta|FC Barcelona|BDO
+447|Lionel Messi|FC Barcelona|BDO
+448|Cristiano Ronaldo|Real Madrid|BDO
+449|Iñigo Pérez|Athletic Club|ACT
+450|Juanfran|Atlético de Madrid|ACT
+451|Cuenca|FC Barcelona|ACT
+452|Tello|FC Barcelona|ACT
+453|Pozuelo|Real Betis|ACT
+454|Casilla|RCD Espanyol|ACT
+455|Rafa|Getafe CF|ACT
+456|Arizmendi|Getafe CF|ACT
+457|Altintop|Real Madrid|ACT
+458|Lass|Real Madrid|ACT
+459|Granero|Real Madrid|ACT
+460|Weligton|Málaga CF|ACT
+461|Isco|Málaga CF|ACT
+462|Satrústegui|CA Osasuna|ACT
+463|Arana|Racing de Santander|ACT
+464|Pardo|Real Sociedad|ACT
+465|Palop|Sevilla FC|ACT
+466|Diego Alves|Valencia CF|ACT
+467|Parejo|Valencia CF|ACT
+468|Obradović|Real Zaragoza|ACT
+469|Paulão|Real Betis|NF
+470|Víctor Sánchez|RCD Espanyol|NF
+471|Coutinho|RCD Espanyol|NF
+472|Uche|RCD Espanyol|NF
+473|Borja Gómez|Granada CF|NF
+474|Henrique|Granada CF|NF
+475|David Navarro|Levante UD|NF
+476|Botelho|Levante UD|NF
+477|Serrano|Levante UD|NF
+478|Ghezzal|Levante UD|NF
+479|Kameni|Málaga CF|NF
+480|Ogunjimi|RCD Mallorca|NF
+481|Marcos Gullón|Racing de Santander|NF
+482|Babacar|Racing de Santander|NF
+483|Joel|Rayo Vallecano|NF
+484|Pulido|Rayo Vallecano|NF
+485|Armenteros|Rayo Vallecano|NF
+486|Diego Costa|Rayo Vallecano|NF
+487|Cala|Sevilla FC|NF
+488|Reyes|Sevilla FC|NF
+489|Babá|Sevilla FC|NF
+490|Adrián Colunga|Sporting de Gijón|NF
+491|Martinuccio|Villarreal CF|NF
+492|Pablo Álvarez|Real Zaragoza|NF
+493|Dujmović|Real Zaragoza|NF
+494|Apoño|Real Zaragoza|NF
+495|Aranda|Real Zaragoza|NF
+496|Spahić|Sevilla FC|NPD
+497|Mathieu|Valencia CF|NPD
+498|Barrada|Getafe CF|NPJ
+499|Álvaro|Racing de Santander|NPJ
+500|Adrián|Atlético de Madrid|NIDOL
+501|Weiss|RCD Espanyol|NIDOL
+502|Callejón|Real Madrid|NIDOL
+503|Nacho Monreal|Málaga CF|NIDOL
+504|Vela|Real Sociedad|NIDOL
+505|Mascherano|FC Barcelona|NSCK
+506|Benzema|Real Madrid|NSCK
+507|Borja Valero|Villarreal CF|NSCK
+508|Casillas|Real Madrid|NBDO
+509|Marcelo Bielsa|Athletic Club|MGR
+510|Diego Pablo Simeone|Atlético de Madrid|MGR
+511|Josep Guardiola|FC Barcelona|MGR
+512|Pepe Mel|Real Betis|MGR
+513|Mauricio Pochettino|RCD Espanyol|MGR
+514|Luis García|Getafe CF|MGR
+515|Abel Resino|Granada CF|MGR
+516|Juan Ignacio Martínez|Levante UD|MGR
+517|José Mourinho|Real Madrid|MGR
+518|Manuel Pellegrini|Málaga CF|MGR
+519|Joaquín Caparrós|RCD Mallorca|MGR
+520|José Luis Mendilibar|CA Osasuna|MGR
+521|Juanjo González|Racing de Santander|MGR
+522|José Ramón Sandoval|Rayo Vallecano|MGR
+523|Philippe Montanier|Real Sociedad|MGR
+524|Míchel|Sevilla FC|MGR
+525|Javier Clemente|Sporting de Gijón|MGR
+526|Unai Emery|Valencia CF|MGR
+527|José Francisco Molina|Villarreal CF|MGR
+528|Manolo Jiménez|Real Zaragoza|MGR
+EE1|Santi Cazorla|Málaga CF|EE
+EE2|Víctor Valdés|FC Barcelona|EE
+EE3|Adil Rami|Valencia CF|EE
+EE4|Diego|Atlético de Madrid|EE
+EE5|Alexis Sánchez|FC Barcelona|EE
+EE6|Xabi Alonso|Real Madrid|EE
+EE7|Fábio Coentrão|Real Madrid|EE
+EE8|Gerard Piqué|FC Barcelona|EE
+EE9|Pedro|FC Barcelona|EE
+EE10|Marcelo|Real Madrid|EE
