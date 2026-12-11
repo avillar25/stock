@@ -12,10 +12,15 @@ jobs:
       - name: Descargar
         run: |
           mkdir -p src/covers
+          pip install -q pillow
           grep -v '^\s*#' catalog/portadas.txt | while read -r id url; do
             [ -z "$id" ] && continue
             curl -fsSL -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36" -o /tmp/c "$url" || { echo "FALLO $id"; continue; }
-            convert /tmp/c -auto-orient -resize x600\> -strip -quality 82 "src/covers/$id.jpg" && echo "OK $id $(identify -format '%wx%h' src/covers/$id.jpg)"
+            python3 -c "
+          import sys; from PIL import Image, ImageOps
+          im = ImageOps.exif_transpose(Image.open('/tmp/c')).convert('RGB')
+          if im.height > 600: im = im.resize((round(im.width * 600 / im.height), 600), Image.LANCZOS)
+          im.save(sys.argv[1], quality=82); print('OK', sys.argv[1], im.size)" "src/covers/$id.jpg"
           done
       - name: Guardar
         run: |
