@@ -1,4 +1,4 @@
 # Portadas de las colecciones (las descarga el workflow «Portadas» a src/covers/<id>.jpg)
 # id  url
-adrenalyn-liga-2010-11 https://cloud10.todocoleccion.online/album-futbol-completos/tc/2012/10/25/33901869.jpg
 adrenalyn-euro-2012 https://www.euro-soccer-cards.com/88078-thickbox_default/Binder-Adrenalyn-XL-Uefa-Euro-2012-Starter-Pack-Panini.jpg
+adrenalyn-liga-2011-12 https://www.panini.es/media/catalog/product/0/0/002240b_liga-tc-2011-12_1.jpg
