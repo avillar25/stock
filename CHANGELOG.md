@@ -1,5 +1,12 @@
 # Cambios
 
+## v1.10.0
+- LEGO · Añadir por número: al escribir el nº de set se rellenan el nombre, la temática, las piezas y la foto (catálogo de ~19.600 sets que se renueva cada mes; el nombre viene en inglés).
+- LEGO · Valor actual: nuevo campo en lo que tienes; la ficha muestra cuánto has ganado o perdido y enlaces a BrickEconomy y BrickLink para consultarlo.
+- 📊 Resumen: gastado en total, por tipo, por mes y por tienda, piezas de LEGO, lo que cuesta la lista de deseos, regalos, valor de tus LEGO y progreso de los cromos.
+- Cromos · Faltas y repetidas: lista para copiar, compartir o imprimir, de una colección o de todas, con rangos (5-9, 11-305) y especiales aparte.
+- Copias semanales automáticas en tu cuenta (se guardan las 8 últimas) y se pueden restaurar o descargar desde ⚙️ Ajustes.
+
 ## v1.9.0
 - La colección de Liga es la Adrenalyn XL Liga BBVA 2011-12 (no la 2010-11): 528 cartas numeradas con la actualización (Plus Entrenador 509–528 incluidos) y 10 Edición Especial aparte (Cazorla, Víctor Valdés, Rami, Diego, Alexis, Xabi Alonso, Coentrão, Piqué, Pedro y Marcelo).
 - Portada oficial del archivador 2011-12.

@@ -72,6 +72,25 @@
     },
     countExisting(data) { let e = 0, t = 0; for (const [n, v] of Object.entries((data && data.docs) || {})) for (const k of Object.keys(v || {})) { t++; if (docs[n] && k in docs[n].v) e++; } return { e, t }; },
     signOut() { if (fb && auth) fb.signOut(auth); },
+    // Copias semanales en Firebase (users/<uid>/backups/<fecha>), sin las fotos subidas; se guardan las 8 últimas
+    async listBackups() {
+      if (!SYNC.on || !fb) return [];
+      const q = await fb.getDocs(fb.collection(fs, 'users', SYNC.uid, 'backups'));
+      return q.docs.map(d => ({ id: d.id, at: d.data().at, n: d.data().n })).sort((a, b) => b.id < a.id ? -1 : 1);
+    },
+    async getBackup(id) { const d = await fb.getDoc(fb.doc(fs, 'users', SYNC.uid, 'backups', id)); return d.exists() ? JSON.parse(d.data().j) : null; },
+    async backupNow(force) {
+      if (!SYNC.on || !fb) throw new Error('Sin conexión con Firebase');
+      const data = Store.exportAll(); let n = 0;
+      for (const k of Object.keys(data.docs)) { if (/^(img|cover)-/.test(k)) delete data.docs[k]; else n += Object.keys(data.docs[k] || {}).length; }
+      if (!n) return null;   // nada que guardar (p. ej. aún no han llegado los datos)
+      const list = await Store.listBackups(), id = new Date().toISOString().slice(0, force ? 16 : 10).replace(/[:T]/g, '-');
+      if (!force && list[0] && Date.now() - list[0].at < 7 * 864e5) return null;
+      await fb.setDoc(fb.doc(fs, 'users', SYNC.uid, 'backups', id), { j: JSON.stringify(data), at: Date.now(), n });
+      const all = [{ id }, ...list.filter(b => b.id !== id)];
+      for (const b of all.slice(8)) await fb.deleteDoc(fb.doc(fs, 'users', SYNC.uid, 'backups', b.id));
+      return id;
+    },
     inApp: IN_APP,
   };
   window.Store = Store;
@@ -220,6 +239,7 @@
     fb.onSnapshot(fb.collection(fs, 'users', u.uid, 'stock'), { includeMetadataChanges: true }, onRemote, e => {
       SYNC.err = (e && e.code === 'permission-denied') ? 'Sin permiso en Firebase (revisa las reglas de Firestore)' : String((e && e.message) || e); badge();
     });
+    setTimeout(() => Store.backupNow().catch(() => {}), 30000);   // copia semanal automática
     const flush = () => { if (pushTimer) { clearTimeout(pushTimer); push(); } };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
     window.addEventListener('pagehide', flush);

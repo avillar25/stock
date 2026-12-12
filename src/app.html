@@ -64,6 +64,9 @@ main{max-width:1200px;margin:0 auto;padding:14px 14px calc(90px + env(safe-area-
 .lbl svg{width:18mm;height:18mm;flex:none}.sz-s .lbl svg{width:13mm;height:13mm}.sz-l .lbl svg{width:26mm;height:26mm}.sz-s .lbl{font-size:7pt}
 .lbl div{display:grid;min-width:0}.lbl b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.lbl span{color:#444;font-size:.85em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 @media print{body.lbl-open>*:not(#labels){display:none!important}html,body.lbl-open{background:#fff!important}.sheetwrap{overflow:visible;margin:0}#labels{position:static;padding:0;background:#fff}#labels .lbl-ui{display:none}.sheet{margin:0;max-width:none;padding:0;border-radius:0}@page{margin:8mm}}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:4px 0 6px}.kpis>div{background:var(--card,rgba(255,255,255,.05));border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:2px}.kpis b{font-size:20px}.kpis span{font-size:12px;color:var(--mute,#9aa)}
+.md h4{margin:16px 0 6px;font-size:14px}.sbar{display:grid;grid-template-columns:minmax(80px,34%) 1fr auto;gap:8px;align-items:center;font-size:13px;margin:3px 0}.sl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sb{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.sb i{display:block;height:100%;background:var(--acc);border-radius:4px}.sv{white-space:nowrap;font-weight:600}.sv small{font-weight:400;color:var(--mute,#9aa)}
+.ok-tx{color:#7ee2a8}.bad-tx{color:#ff9aa2}
 .bdg{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:6px;background:var(--line);color:var(--tx);margin-left:2px;white-space:nowrap}.bdg.ok{background:#1f4d33;color:#7ee2a8}.bdg.bad{background:#4d1f24;color:#ff9aa2}.bdg.warn{background:#4d3b14;color:#ffd27a}
 .empty{border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--mut)}
 .empty b{color:var(--tx);display:block;margin-bottom:6px;font-size:16px}
@@ -170,6 +173,7 @@ a{color:var(--acc2)}
     <div class="brand"><img src="icon-192.png" alt="">Stock <span id="ver" class="small muted" style="font-weight:500"></span></div>
     <span class="sp"></span>
     <span id="syncDot" class="sync off" title=""></span>
+    <button class="icobtn" id="btnStats" title="Resumen">📊</button>
     <button class="icobtn" id="btnUpdate" title="Actualizar la app">🔄</button>
     <button class="icobtn" id="btnSettings" title="Ajustes">⚙️</button>
   </div>
@@ -267,6 +271,7 @@ const SECTIONS = {
       ['num', 'Nº de set', 'text', ''], ['name', 'Nombre', 'text', 'w'], ['theme', 'Tema', 'text', ''], ['pieces', 'Piezas', 'number', ''],
       ['price', 'Precio (€)', 'text', '', null, 'p. ej. 29,99 · 4600 ¥ · 30 $'], ['qty', 'Unidades', 'number', '', 'have'], ['date', 'Fecha de compra', 'date', '', 'have'],
       ['store', 'Tienda', 'text', '', 'have'], ['order', 'Nº de pedido / factura', 'text', 'w', 'have'], ['gift', '🎁 Me vino de regalo (0 €)', 'checkbox', 'w', 'have'], ['loc', '📍 Ubicación (dónde lo tienes)', 'text', 'w', 'have', 'p. ej. Estantería salón, caja 3'],
+      ['value', '💶 Valor actual (€)', 'text', '', 'have', 'lo que vale hoy'],
       ['url', 'Enlace (lego.com…)', 'url', 'w'], ['img', 'Foto (URL)', 'url', 'w'], ['notes', 'Notas', 'textarea', 'w'],
     ],
     title: it => it.name || (it.num ? 'Set ' + it.num : 'Sin nombre'),
@@ -476,12 +481,13 @@ function openItem(sec, id) {
   const src = imgOf(sec, it);
   const rows = S.fields.filter(f => f[0] !== 'img' && f[0] !== 'name' && it[f[0]]).map(([k, l]) => {
     let v = it[k];
-    if (k === 'gift') v = '🎁 Sí, 0 €'; else if (k === 'price') v = it.gift && it.status === 'have' ? '0,00 € (regalo)' : eur(num(v)) + (it.priceOrig ? ` <span class="muted small">(${esc(it.priceOrig)}${it.fx ? ' · ' + esc(it.fx) : ''})</span>` : ''); else if (k === 'date') v = fdate(v); else if (k === 'url') v = `<a href="${esc(v)}" target="_blank" rel="noopener">Abrir enlace</a>`; else v = esc(v);
+    if (k === 'gift') v = '🎁 Sí, 0 €'; else if (k === 'value') { const d = num(v) - (it.gift ? 0 : num(it.price) || 0); v = eur(num(v)) + (it.price || it.gift ? ` <span class="${d >= 0 ? 'ok' : 'bad'}-tx small">(${d >= 0 ? '+' : ''}${eur(d)} sobre lo que pagaste)</span>` : ''); }
+    else if (k === 'price') v = it.gift && it.status === 'have' ? '0,00 € (regalo)' : eur(num(v)) + (it.priceOrig ? ` <span class="muted small">(${esc(it.priceOrig)}${it.fx ? ' · ' + esc(it.fx) : ''})</span>` : ''); else if (k === 'date') v = fdate(v); else if (k === 'url') v = `<a href="${esc(v)}" target="_blank" rel="noopener">Abrir enlace</a>`; else v = esc(v);
     return `<span>${esc(l.replace(/ \(.+\)/, ''))}</span><div>${v}</div>`;
   }).join('');
   modal(`<h3>${esc(S.title(it))}</h3>
     <div class="det"><div class="ph ${src ? '' : 'dark'}">${src ? `<img src="${esc(src)}" alt="" onerror="phFail(this,'${S.icon}')">` : `<img class="ph0" src="${S.icon}" alt="">`}</div>
-    <div class="kv">${rows || '<span>Sin más datos</span><div></div>'}${it.kind === 'udm' && it.status === 'have' ? `<span>Confirmado</span><div>${it.conf === 'fisico' ? '✅ Físicamente' : it.conf === 'pedido' ? '🧾 Por pedido' : 'Todavía no'}</div>` : ''}${(it.ph || []).length > 1 ? `<span>Historial de precio</span><div>${it.ph.map(([d, p]) => `${fdate(d)}: ${esc(eur(num(p)))}`).join('<br>')}</div>` : ''}${it.retiring ? '<span>Aviso</span><div>⏳ Próxima retirada en lego.com</div>' : ''}${it.avail ? `<span>En lego.com</span><div>${esc(it.avail)}${it.checked ? ' · ' + fdate(it.checked) : ''}</div>` : ''}${it.seen ? `<span>Visto en casa</span><div>✅ ${fdate(it.seen)}</div>` : ''}<span>Estado</span><div>${it.status === 'have' ? 'Lo tengo' : it.status === 'none' ? 'Ni lo tengo ni lo busco' : it.wish === 'puede' ? 'Quizá lo quiero' : 'Lo quiero'}</div></div></div>
+    <div class="kv">${rows || '<span>Sin más datos</span><div></div>'}${sec === 'lego' && it.num && it.kind !== 'minifig' && it.status === 'have' ? `<span>Precio de mercado</span><div class="small">${valueLinks(it.num)}${it.value ? '' : ' <span class="muted">· apúntalo en «Valor actual»</span>'}</div>` : ''}${it.kind === 'udm' && it.status === 'have' ? `<span>Confirmado</span><div>${it.conf === 'fisico' ? '✅ Físicamente' : it.conf === 'pedido' ? '🧾 Por pedido' : 'Todavía no'}</div>` : ''}${(it.ph || []).length > 1 ? `<span>Historial de precio</span><div>${it.ph.map(([d, p]) => `${fdate(d)}: ${esc(eur(num(p)))}`).join('<br>')}</div>` : ''}${it.retiring ? '<span>Aviso</span><div>⏳ Próxima retirada en lego.com</div>' : ''}${it.avail ? `<span>En lego.com</span><div>${esc(it.avail)}${it.checked ? ' · ' + fdate(it.checked) : ''}</div>` : ''}${it.seen ? `<span>Visto en casa</span><div>✅ ${fdate(it.seen)}</div>` : ''}<span>Estado</span><div>${it.status === 'have' ? 'Lo tengo' : it.status === 'none' ? 'Ni lo tengo ni lo busco' : it.wish === 'puede' ? 'Quizá lo quiero' : 'Lo quiero'}</div></div></div>
     <div class="acts"><button class="btn red l" data-a="del">Borrar</button>
       ${it.kind === 'udm' && it.status === 'have' && it.conf !== 'pedido' ? '<button class="btn" data-a="cp">🧾 Confirmado por pedido</button>' : ''}${it.status === 'have' && (it.kind === 'udm' ? it.conf !== 'fisico' : it.seen !== today()) ? '<button class="btn" data-a="cf">✅ Lo he visto en casa</button>' : ''}${it.status === 'have' ? '<button class="btn" data-a="qr">🏷️ Etiqueta QR</button>' : ''}
       ${it.status !== 'have' ? '<button class="btn pri" data-a="got">✓ Ya lo tengo</button>' : ''}${it.status !== 'want' ? '<button class="btn ghost" data-a="towant">Pasar a deseos</button>' : ''}
@@ -530,6 +536,20 @@ function editItem(sec, id, preset) {
     });
     m.querySelector('#up').onclick = async () => { const f = await pickFile('image/*'); if (!f) return; photo = await shrink(f); photoChanged = true; m.querySelector('#pv').className = 'ph'; m.querySelector('#pv').innerHTML = `<img src="${photo}">`; };
     const rm = m.querySelector('#rm'); if (rm) rm.onclick = () => { photo = null; photoChanged = true; m.querySelector('#pv').innerHTML = `<img class="ph0" src="${S.icon}">`; m.querySelector('#pv').className = 'ph dark'; };
+    if (sec === 'lego') {
+      let tm, auto = {};
+      m.querySelector('#f').addEventListener('input', e => {
+        if (e.target.name !== 'num' || kindOf('lego', it) === 'minifig') return;
+        clearTimeout(tm); tm = setTimeout(async () => {
+          const r = await legoLookup(e.target.value), f = m.querySelector('#f');
+          let h = m.querySelector('#numHint'); if (!h) { h = document.createElement('div'); h.id = 'numHint'; h.className = 'small w'; e.target.closest('label').after(h); }
+          if (!r) { h.innerHTML = e.target.value.trim().length >= 4 ? '<span class="muted">No lo encuentro en el catálogo; rellénalo a mano.</span>' : ''; return; }
+          for (const k of ['name', 'theme', 'pieces']) { const inp = f.elements[k]; if (inp && (!inp.value.trim() || inp.value === auto[k])) inp.value = auto[k] = String(r[k]); }
+          h.innerHTML = `✓ ${esc(r.name)} · ${esc(r.theme)} · ${r.year} · ${r.pieces} piezas <span class="muted">(el nombre viene en inglés; cámbialo si quieres)</span>`;
+          if (!photo) { const pv = m.querySelector('#pv'); pv.className = 'ph'; pv.innerHTML = `<img src="${SECTIONS.lego.autoImg({ num: r.num })}" onerror="phFail(this,'${SECTIONS.lego.icon}')">`; }
+        }, 350);
+      });
+    }
     m.querySelector('[data-a="x"]').onclick = close;
     m.querySelector('[data-a="ok"]').onclick = async () => {
       const o = read();
@@ -836,7 +856,7 @@ function renderCol(c) {
         <div class="small"><b>${s.have}</b> de ${s.total} · <b>${s.pct}%</b> · faltan <b>${s.miss}</b> · repetidas <b>${s.rep}</b></div>
         ${s.xt ? `<div class="small" style="margin-top:2px">⭐ Especiales (no cuentan para el %): <b>${s.xh}</b> de ${s.xt} · <b>${s.xpct}%</b> · faltan <b>${s.xmiss}</b></div>` : ''}
         <div class="small muted" style="margin-top:4px">🕓 Última revisión: ${lastAdded(c) ? fts(lastAdded(c)) : 'todavía sin cromos'}</div>
-        <div class="row" style="margin-top:8px"><button class="btn sm" id="copyMiss">📋 Copiar faltas</button><button class="btn sm ghost" id="colMenu">⋯ Más</button></div></div></div>
+        <div class="row" style="margin-top:8px"><button class="btn sm" id="copyMiss">🔁 Faltas y repetidas</button><button class="btn sm ghost" id="colMenu">⋯ Más</button></div></div></div>
     <div class="tools" style="margin-top:0">
       <div class="chips">${[['all', 'Todas', s.all], ['miss', 'Me faltan', s.miss + s.xmiss], ['have', 'Las tengo', s.allHave], ['rep', 'Repetidas', s.rep]].map(([k, l, n]) => `<button class="chip ${ui.cf === k ? 'on' : ''}" data-f="${k}">${l} · ${n}</button>`).join('')}</div>
     </div>
@@ -869,11 +889,49 @@ function renderCol(c) {
     $('#qn').value = '';
   });
   $('#qn').onkeydown = e => { if (e.key === 'Enter') $('[data-qm="have"]').click(); };
-  $('#copyMiss').onclick = () => {
-    const mm = marks(c.id), miss = c.cards.filter(cd => !(mm[cd[0]] > 0)).map(cd => cd[0]);
-    copy(`${c.name} ${c.year || ''} · me faltan ${miss.length}: ${miss.join(', ')}`);
-  };
+  $('#copyMiss').onclick = () => tradeList([c]);
   $('#colMenu').onclick = () => colMenu(c);
+}
+/* ---- Lista para cambiar: faltas y repetidas, para copiar, compartir o imprimir ---- */
+function numRanges(a) {   // 1,2,3,7,LE1,LE2 → «1-3, 7, LE1-LE2»
+  const out = []; let st = null, pv = null, pp = null;
+  const flush = () => { if (st != null) out.push(st === pv ? pp + st : `${pp}${st}-${pp}${pv}`); };
+  for (const x of a) { const m = /^([A-Z]*)(\d+)$/i.exec(x); if (!m) { flush(); st = null; out.push(x); continue; } const p = m[1], n = +m[2]; if (st != null && p === pp && n === pv + 1) { pv = n; continue; } flush(); st = pv = n; pp = p; }
+  flush(); return out.join(', ');
+}
+function tradeText(cs, opt) {
+  return cs.map(c => {
+    const mm = marks(c.id), base = c.cards.filter(cd => !isExtra(c, cd)), ex = c.cards.filter(cd => isExtra(c, cd));
+    const miss = base.filter(cd => !(mm[cd[0]] > 0)).map(cd => cd[0]), xmiss = ex.filter(cd => !(mm[cd[0]] > 0)).map(cd => cd[0]);
+    const reps = c.cards.filter(cd => mm[cd[0]] > 1);
+    const L = [`📒 ${c.name}`];
+    if (opt.miss) L.push(miss.length ? `Me faltan (${miss.length}): ${numRanges(miss)}` : '¡La tengo completa!');
+    if (opt.miss && opt.extra && xmiss.length) L.push(`Especiales que me faltan (${xmiss.length}): ${(opt.names ? xmiss.map(no => { const cd = ex.find(x => x[0] === no); return cd[1] ? `${no} ${cd[1]}` : no; }).join(', ') : numRanges(xmiss))}`);
+    if (opt.rep) L.push(reps.length ? `Repetidas (${reps.reduce((a, cd) => a + mm[cd[0]] - 1, 0)}): ${reps.map(cd => cd[0] + (mm[cd[0]] > 2 ? ` (x${mm[cd[0]] - 1})` : '') + (opt.names && cd[1] ? ` ${cd[1]}` : '')).join(', ')}` : 'Repetidas: ninguna');
+    return L.join('\n');
+  }).join('\n\n');
+}
+function tradeList(cs0) {
+  const opt = { miss: true, rep: true, extra: true, names: false, all: false };
+  modal(`<h3>🔁 Faltas y repetidas</h3>
+    <div class="row" style="flex-wrap:wrap;gap:12px;margin-bottom:8px">
+      ${[['miss', 'Faltas'], ['rep', 'Repetidas'], ['extra', 'Especiales'], ['names', 'Con nombres'], ['all', 'Todas las colecciones']].map(([k, l]) => `<label class="row small" style="gap:6px"><input type="checkbox" data-o="${k}" ${opt[k] ? 'checked' : ''}>${l}</label>`).join('')}
+    </div>
+    <textarea class="in" id="tt" rows="12" readonly style="width:100%;font:13px/1.4 ui-monospace,monospace"></textarea>
+    <div class="acts"><button class="btn ghost" data-a="x">Cerrar</button><button class="btn" data-a="pr">🖨️ Imprimir</button>${navigator.share ? '<button class="btn" data-a="sh">📤 Compartir</button>' : ''}<button class="btn pri" data-a="cp">📋 Copiar</button></div>`,
+  (m, close) => {
+    const txt = () => tradeText(opt.all ? colsAll() : cs0, opt);
+    const draw = () => { m.querySelector('#tt').value = txt(); };
+    m.querySelectorAll('[data-o]').forEach(i => i.onchange = () => { opt[i.dataset.o] = i.checked; draw(); });
+    m.querySelector('.acts').onclick = async e => {
+      const a = e.target.closest('[data-a]'); if (!a) return;
+      if (a.dataset.a === 'x') close();
+      if (a.dataset.a === 'cp') copy(txt());
+      if (a.dataset.a === 'sh') { try { await navigator.share({ title: 'Faltas y repetidas', text: txt() }); } catch (err) {} }
+      if (a.dataset.a === 'pr') { const w = window.open('', '_blank'); if (!w) { toast('Permite las ventanas emergentes para imprimir'); return; } w.document.write(`<title>Faltas y repetidas</title><pre style="font:13px/1.5 system-ui,sans-serif;white-space:pre-wrap">${esc(txt())}</pre>`); w.document.close(); w.focus(); w.print(); }
+    };
+    draw();
+  });
 }
 function parseNums(txt, c) {
   const valid = new Set(c.cards.map(cd => cd[0])), out = [];
@@ -967,6 +1025,12 @@ function editCol(c) {
   });
 }
 
+/* =================== Catálogo LEGO (datos públicos de Rebrickable) =================== */
+let legoCatP = null;
+const legoCat = () => legoCatP || (legoCatP = fetch('lego-sets.json').then(r => r.json()).catch(() => { legoCatP = null; return {}; }));
+async function legoLookup(n) { const k = String(n || '').trim().replace(/-1$/, ''); if (!/^\d{3,7}$/.test(k)) return null; const c = await legoCat(), r = c[k]; return r ? { num: k, name: r[0], year: r[1], theme: r[2], pieces: r[3] } : null; }
+const valueLinks = num => `<a href="https://www.brickeconomy.com/search?query=${encodeURIComponent(num)}" target="_blank" rel="noopener">BrickEconomy</a> · <a href="https://www.bricklink.com/v2/catalog/catalogitem.page?S=${encodeURIComponent(num)}-1#T=P" target="_blank" rel="noopener">BrickLink</a>`;
+
 /* =================== Etiquetas QR =================== */
 const APP_URL = 'https://avillar25.github.io/stock/';
 let qrLib = null;
@@ -983,7 +1047,7 @@ async function labelsScreen(sec0, preIds) {
     el.innerHTML = `<div class="lbl-ui"><div class="row" style="justify-content:space-between"><h3 style="margin:0">🏷️ Etiquetas QR</h3><button class="btn ghost" data-a="x">Cerrar</button></div>
       <p class="muted small">Elige qué etiquetar e imprime en papel adhesivo. Al escanear el QR con la cámara del móvil se abre la ficha en Stock y puedes marcarlo «✅ Lo he visto en casa».</p>
       <div class="row" style="flex-wrap:wrap;gap:6px"><select class="in" data-f="sec" style="flex:1"><option value="lego">LEGO</option><option value="dbz">Dragon Ball</option></select>
-        <select class="in" data-f="kind" style="flex:1"><option value="all">Todo</option>${KINDS[st.sec].map(k => `<option value="${k.k}">${esc(k.label)}</option>`).join('')}</select>
+        <select class="in" data-f="kind" style="flex:1"><option value="all">Todo</option>${KINDS[st.sec].map(k => `<option value="${k.k}">${esc(k.l)}</option>`).join('')}</select>
         <select class="in" data-f="loc" style="flex:1"><option value="">Cualquier ubicación</option>${locs.map(l => `<option>${esc(l)}</option>`).join('')}</select>
         <select class="in" data-f="size" style="flex:1"><option value="s">Pequeñas (4 por fila)</option><option value="m">Medianas (3 por fila)</option><option value="l">Grandes (2 por fila)</option></select></div>
       <div class="row" style="margin-top:6px"><input class="in search" data-f="q" placeholder="Buscar…" value="${esc(st.q)}"><button class="btn sm" data-a="all">Marcar ${L.length}</button><button class="btn sm ghost" data-a="none">Ninguno</button></div>
@@ -1019,6 +1083,63 @@ function openFromHash() {
 addEventListener('hashchange', openFromHash);
 
 /* =================== Ajustes =================== */
+/* =================== Copias semanales =================== */
+async function backupsScreen() {
+  if (!Store.sync.on) { toast('Las copias semanales se guardan en tu cuenta: entra con conexión a internet'); return; }
+  modal(`<h3>🗂️ Copias semanales</h3><p class="muted small" style="margin-top:-6px">Cada semana, al abrir la app, se guarda sola una copia fechada en tu cuenta de Firebase (sin las fotos que hayas subido). Se conservan las 8 últimas.</p><div id="bkl"><p class="muted">Cargando…</p></div>
+    <div class="acts"><button class="btn ghost" data-x>Cerrar</button><button class="btn" data-a="now">Hacer una copia ahora</button></div>`, (m, close) => {
+    const draw = async () => {
+      let l; try { l = await Store.listBackups(); } catch (e) { m.querySelector('#bkl').innerHTML = `<p class="bad-tx">${esc(e.message)}</p>`; return; }
+      m.querySelector('#bkl').innerHTML = l.length ? l.map(b => `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${fts(b.at)} <span class="muted small">· ${b.n} registros</span></span><span class="row" style="gap:6px"><button class="btn sm ghost" data-dl="${esc(b.id)}">💾</button><button class="btn sm" data-rs="${esc(b.id)}">Restaurar</button></span></div>`).join('') : '<p class="muted">Todavía no hay ninguna. La primera se hace sola en unos segundos tras abrir la app.</p>';
+    };
+    m.querySelector('[data-x]').onclick = close;
+    m.onclick = async e => {
+      const b = e.target.closest('[data-a="now"],[data-dl],[data-rs]'); if (!b) return;
+      if (b.dataset.a === 'now') { b.disabled = true; try { await Store.backupNow(true); toast('Copia guardada'); await draw(); } catch (err) { toast(err.message); } b.disabled = false; return; }
+      const id = b.dataset.dl || b.dataset.rs, data = await Store.getBackup(id); if (!data) { toast('No se encuentra esa copia'); return; }
+      if (b.dataset.dl) { const u = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })); Object.assign(document.createElement('a'), { href: u, download: `stock-copia-${id}.json` }).click(); setTimeout(() => URL.revokeObjectURL(u), 2000); return; }
+      if (!(await confirmBox(`¿Volver a como estaba todo el <b>${esc(b.closest('.row').parentNode.firstElementChild.textContent.split(' ·')[0])}</b>? Lo que hayas añadido o cambiado después se perderá (antes guardo una copia de cómo está ahora).`, 'Restaurar'))) return;
+      try { await Store.backupNow(true); } catch (err) {}
+      Store.importAll(data, 'replace'); close(); toast('Restaurado');
+    };
+    draw();
+  });
+}
+
+/* =================== Resumen =================== */
+function statsScreen() {
+  const unit = b => Number(b.qty) || 1, paid = b => b.gift ? 0 : (num(b.price) || 0) * unit(b);
+  const H = [...items('lego', 'have').map(i => ({ ...i, sec: 'lego' })), ...items('dbz', 'have').map(i => ({ ...i, sec: 'dbz' }))];
+  const W = [...items('lego', 'want').map(i => ({ ...i, sec: 'lego' })), ...items('dbz', 'want').map(i => ({ ...i, sec: 'dbz' }))];
+  const sum = (l, f) => l.reduce((a, b) => a + f(b), 0);
+  const by = (l, key) => { const o = {}; for (const b of l) { const k = key(b); if (!k) continue; (o[k] = o[k] || { n: 0, e: 0 }); o[k].n += unit(b); o[k].e += paid(b); } return o; };
+  const bars = (o, sortFn, lab = k => k) => { const e = Object.entries(o).sort(sortFn), mx = Math.max(1, ...e.map(([, v]) => v.e)); return e.map(([k, v]) => `<div class="sbar"><span class="sl">${esc(lab(k))}</span><span class="sb"><i style="width:${Math.max(2, v.e * 100 / mx)}%"></i></span><span class="sv">${eur(v.e)}<small> · ${v.n}</small></span></div>`).join('') || '<p class="muted small">Sin datos todavía.</p>'; };
+  const kinds = by(H, b => (b.sec === 'lego' ? 'LEGO · ' : 'Dragon Ball · ') + kindInfo(b.sec, kindOf(b.sec, b)).l);
+  const months = by(H.filter(b => b.date), b => b.date.slice(0, 7));
+  const mlab = k => new Date(k + '-01').toLocaleDateString('es-ES', { month: 'short', year: 'numeric' });
+  const stores = by(H, b => b.gift ? '🎁 Regalos' : b.store || 'Sin tienda');
+  const gifts = H.filter(b => b.gift), noPrice = H.filter(b => !b.gift && !num(b.price));
+  const legoH = H.filter(b => b.sec === 'lego'), valued = legoH.filter(b => num(b.value)), vPaid = sum(valued, paid), vNow = sum(valued, b => num(b.value) * unit(b));
+  const wish = sum(W, b => num(b.price) || 0), wishLego = W.filter(b => b.sec === 'lego');
+  const cols = colsAll(), cs = cols.map(c => [c, colStats(c)]);
+  modal(`<h3>📊 Resumen de tu colección</h3>
+    <div class="kpis">
+      <div><b>${eur(sum(H, paid))}</b><span>gastado en ${sum(H, unit)} objetos</span></div>
+      <div><b>${sum(legoH, b => (Number(b.pieces) || 0) * unit(b)).toLocaleString('es-ES')}</b><span>piezas de LEGO</span></div>
+      <div><b>${eur(wish)}</b><span>lo que cuesta tu lista de deseos (${W.length})</span></div>
+      <div><b>${gifts.length}</b><span>regalos${gifts.length ? ' · ' + eur(sum(gifts, b => (num(b.price) || 0))) + ' de valor' : ''}</span></div>
+    </div>
+    <h4>Por tipo</h4>${bars(kinds, (a, b) => b[1].e - a[1].e)}
+    <h4>Por mes (últimos 12 con compras)</h4>${bars(Object.fromEntries(Object.entries(months).sort().slice(-12)), (a, b) => a[0] < b[0] ? -1 : 1, mlab)}
+    <h4>Por tienda</h4>${bars(stores, (a, b) => b[1].e - a[1].e)}
+    <h4>💶 Valor de tus LEGO</h4>${valued.length ? `<p class="small">De ${valued.length} de ${legoH.length} sets con valor apuntado: pagaste <b>${eur(vPaid)}</b> y hoy valen <b>${eur(vNow)}</b> <span class="${vNow >= vPaid ? 'ok' : 'bad'}-tx">(${vNow >= vPaid ? '+' : ''}${eur(vNow - vPaid)})</span>.</p>` : '<p class="muted small">Apunta el «Valor actual» en la ficha de tus sets (tienes enlaces a BrickEconomy y BrickLink) y aquí verás cuánto vale tu colección.</p>'}
+    ${wishLego.some(b => b.retiring) ? `<p class="small">⏳ ${wishLego.filter(b => b.retiring).length} sets de tu lista de deseos se retiran pronto.</p>` : ''}
+    <h4>🃏 Cromos</h4>${cs.map(([c, st]) => `<div class="sbar"><span class="sl">${esc(c.name)}</span><span class="sb"><i style="width:${st.pct}%"></i></span><span class="sv">${st.pct}%<small> · faltan ${st.miss} · rep. ${st.rep}</small></span></div>`).join('')}
+    ${noPrice.length ? `<p class="muted small" style="margin-top:10px">${noPrice.length} cosas que tienes no tienen precio y no cuentan en el gasto.</p>` : ''}
+    <div class="acts"><button class="btn pri" data-x>Cerrar</button></div>`, (m, close) => m.querySelector('[data-x]').onclick = close);
+}
+$('#btnStats').onclick = statsScreen;
+
 $('#btnSettings').onclick = () => {
   const S = Store.sync, hidden = Object.keys(Store.get('colhide'));
   const log = (window.STOCK_CHANGELOG || []).slice(0, 5).map(v => `<div style="margin-top:8px"><b>v${esc(v.v)}</b><ul style="margin:4px 0;padding-left:18px">${v.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
@@ -1026,6 +1147,7 @@ $('#btnSettings').onclick = () => {
     <div class="kv" style="margin-bottom:14px"><span>Cuenta</span><div>${esc(S.email || '—')}</div><span>Sincronización</span><div>${S.on ? (S.err ? '⚠️ ' + esc(S.err) : '✓ Al día con tu cuenta') : 'Solo en este dispositivo'}</div><span>Versión</span><div>v${esc(window.STOCK_VERSION || '?')}${Store.inApp ? ' · app' : ' · web'}</div></div>
     <div style="display:grid;gap:8px">
       <button class="btn" data-a="qr">🏷️ Etiquetas QR para imprimir</button>
+      <button class="btn" data-a="bk">🗂️ Copias semanales</button>
       <button class="btn" data-a="exp">💾 Descargar copia de seguridad</button>
       <button class="btn" data-a="imp">📥 Importar (copia o lista que te prepare)</button>
       ${hidden.length ? '<button class="btn ghost" data-a="unhide">Volver a mostrar colecciones ocultas (' + hidden.length + ')</button>' : ''}
@@ -1038,6 +1160,7 @@ $('#btnSettings').onclick = () => {
     const k = a.dataset.a;
     if (k === 'x') close();
     if (k === 'qr') { close(); labelsScreen(); }
+    if (k === 'bk') { close(); backupsScreen(); }
     if (k === 'exp') { const b = new Blob([JSON.stringify(Store.exportAll())], { type: 'application/json' }); const u = URL.createObjectURL(b); const l = Object.assign(document.createElement('a'), { href: u, download: `stock-copia-${today()}.json` }); l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
     if (k === 'imp') {
       const f = await pickFile('.json,application/json'); if (!f) return;
