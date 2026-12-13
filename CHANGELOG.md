@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.10.1
+- UDM: los que están en «✅ visto en casa» quedan bloqueados en la lista completa; un toque sin querer ya no los devuelve a «me falta». Para cambiarlos, abre su ficha (⋯) → «↩️ Quitar visto en casa».
+
 ## v1.10.0
 - LEGO · Añadir por número: al escribir el nº de set se rellenan el nombre, la temática, las piezas y la foto (catálogo de ~19.600 sets que se renueva cada mes; el nombre viene en inglés).
 - LEGO · Valor actual: nuevo campo en lo que tienes; la ficha muestra cuánto has ganado o perdido y enlaces a BrickEconomy y BrickLink para consultarlo.

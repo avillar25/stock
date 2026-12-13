@@ -452,7 +452,7 @@ function renderUdmList() {
     <div class="phbar" title="Me faltan · Los tengo · Por pedido · Físicamente"><i class="p1" style="width:${w(pc[1])}"></i><i class="p2" style="width:${w(pc[2])}"></i><i class="p3" style="width:${w(pc[3])}"></i></div>
     <div class="tools" style="margin-top:6px"><input class="in search" id="q" placeholder="Buscar personaje o serie…" value="${esc(ui.q.dbz)}"></div>
     <div class="chips" style="margin-bottom:10px"><button class="chip ${f === 'all' ? 'on' : ''}" data-uf="all">Todos · ${all.length}</button>${PHASES.map((p, i) => `<button class="chip ${f === p.k ? 'on' : ''}" data-uf="${p.k}">${p.e} ${p.l} · ${pc[i]}</button>`).join('')}</div>
-    <p class="muted small" style="margin:0 0 8px">Toca un UDM para pasarlo a la fase siguiente: ○ me falta → ● lo tengo → 🧾 confirmado por pedido → ✅ confirmado físicamente → ○. Con ⋯ abres su ficha.</p>
+    <p class="muted small" style="margin:0 0 8px">Toca un UDM para pasarlo a la fase siguiente: ○ me falta → ● lo tengo → 🧾 confirmado por pedido → ✅ visto en casa. Los ✅ quedan bloqueados; para cambiarlos, ábrelos con ⋯.</p>
     <div class="cgrid" id="ugrid">${html || '<div class="empty" style="grid-column:1/-1">Nada que mostrar</div>'}</div>`;
   $('#view').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { ui.sub.dbz = b.dataset.s; render(); });
   $('#view').querySelectorAll('[data-lk]').forEach(b => b.onclick = () => { setKind('dbz', b.dataset.lk); if (b.dataset.lk !== 'udm') ui.sub.dbz = 'have'; render(); });
@@ -464,7 +464,8 @@ function renderUdmList() {
     const t = e.target.closest('[data-u]'); if (!t) return;
     const id = t.dataset.u, it = Store.val('dbz', id); if (!it) return;
     if (e.target.closest('[data-more]')) { openItem('dbz', id); return; }
-    setPhase('dbz', id, (phaseOf(it) + 1) % 4);
+    if (phaseOf(it) === 3) { toast('✅ Ya está visto en casa. Para cambiarlo, ábrelo con ⋯'); return; }   // bloqueado: que un toque sin querer no lo devuelva a «me falta»
+    setPhase('dbz', id, phaseOf(it) + 1);
   };
 }
 function phFail(im, icon) { const p = im.parentNode; if (!p) return; p.classList.add('dark'); im.replaceWith(Object.assign(document.createElement('img'), { src: icon, className: 'ph0' })); }
@@ -489,7 +490,7 @@ function openItem(sec, id) {
     <div class="det"><div class="ph ${src ? '' : 'dark'}">${src ? `<img src="${esc(src)}" alt="" onerror="phFail(this,'${S.icon}')">` : `<img class="ph0" src="${S.icon}" alt="">`}</div>
     <div class="kv">${rows || '<span>Sin más datos</span><div></div>'}${sec === 'lego' && it.num && it.kind !== 'minifig' && it.status === 'have' ? `<span>Precio de mercado</span><div class="small">${valueLinks(it.num)}${it.value ? '' : ' <span class="muted">· apúntalo en «Valor actual»</span>'}</div>` : ''}${it.kind === 'udm' && it.status === 'have' ? `<span>Confirmado</span><div>${it.conf === 'fisico' ? '✅ Físicamente' : it.conf === 'pedido' ? '🧾 Por pedido' : 'Todavía no'}</div>` : ''}${(it.ph || []).length > 1 ? `<span>Historial de precio</span><div>${it.ph.map(([d, p]) => `${fdate(d)}: ${esc(eur(num(p)))}`).join('<br>')}</div>` : ''}${it.retiring ? '<span>Aviso</span><div>⏳ Próxima retirada en lego.com</div>' : ''}${it.avail ? `<span>En lego.com</span><div>${esc(it.avail)}${it.checked ? ' · ' + fdate(it.checked) : ''}</div>` : ''}${it.seen ? `<span>Visto en casa</span><div>✅ ${fdate(it.seen)}</div>` : ''}<span>Estado</span><div>${it.status === 'have' ? 'Lo tengo' : it.status === 'none' ? 'Ni lo tengo ni lo busco' : it.wish === 'puede' ? 'Quizá lo quiero' : 'Lo quiero'}</div></div></div>
     <div class="acts"><button class="btn red l" data-a="del">Borrar</button>
-      ${it.kind === 'udm' && it.status === 'have' && it.conf !== 'pedido' ? '<button class="btn" data-a="cp">🧾 Confirmado por pedido</button>' : ''}${it.status === 'have' && (it.kind === 'udm' ? it.conf !== 'fisico' : it.seen !== today()) ? '<button class="btn" data-a="cf">✅ Lo he visto en casa</button>' : ''}${it.status === 'have' ? '<button class="btn" data-a="qr">🏷️ Etiqueta QR</button>' : ''}
+      ${it.kind === 'udm' && it.status === 'have' && it.conf !== 'pedido' ? '<button class="btn" data-a="cp">🧾 Confirmado por pedido</button>' : ''}${it.status === 'have' && (it.kind === 'udm' ? it.conf !== 'fisico' : it.seen !== today()) ? '<button class="btn" data-a="cf">✅ Lo he visto en casa</button>' : ''}${it.status === 'have' ? '<button class="btn" data-a="qr">🏷️ Etiqueta QR</button>' : ''}${it.kind === 'udm' && it.conf === 'fisico' ? '<button class="btn ghost" data-a="unf">↩️ Quitar «visto en casa»</button>' : ''}
       ${it.status !== 'have' ? '<button class="btn pri" data-a="got">✓ Ya lo tengo</button>' : ''}${it.status !== 'want' ? '<button class="btn ghost" data-a="towant">Pasar a deseos</button>' : ''}
       <button class="btn" data-a="edit">Editar</button></div>`,
   (m, close) => m.querySelector('.acts').onclick = async e => {
@@ -499,6 +500,7 @@ function openItem(sec, id) {
     if (a.dataset.a === 'got') { close(); editItem(sec, id, { status: 'have', date: today(), qty: 1 }); }
     if (a.dataset.a === 'cp') { setPhase(sec, id, 2); close(); toast('Confirmado'); return; }
     if (a.dataset.a === 'cf') { if (it.kind === 'udm') setPhase(sec, id, 3); Store.set(sec, id, { ...Store.val(sec, id), seen: today() }); close(); toast('✅ Visto en casa'); return; }
+    if (a.dataset.a === 'unf') { if (await confirmBox('¿Quitar la confirmación física? Volverá a «confirmado por pedido».', 'Quitar')) { const o = { ...Store.val(sec, id), conf: 'pedido' }; delete o.seen; Store.set(sec, id, o); close(); toast('Vuelve a «confirmado por pedido»'); } return; }
     if (a.dataset.a === 'qr') { close(); labelsScreen(sec, [id]); return; }
     if (a.dataset.a === 'towant') { Store.set(sec, id, { ...Store.val(sec, id), status: 'want' }); close(); toast('Movido a la lista de deseos'); }
   });
