@@ -290,22 +290,38 @@ const SECTIONS = {
     meta: it => [it.line, it.brand, it.size && it.size + ' cm', it.status === 'want' && it.wish === 'puede' ? 'Quizá' : ''].filter(Boolean).join(' · '),
     autoImg: () => '',
   },
+  libros: {
+    label: 'Libros', icon: 'icons/libros.svg', unit: ['libro', 'libros'],
+    fields: [
+      ['isbn', 'ISBN', 'text', '', null, '978… (rellena el resto solo)'], ['name', 'Título', 'text', 'w'], ['author', 'Autor', 'text', ''], ['publisher', 'Editorial', 'text', ''],
+      ['series', 'Serie / colección', 'text', '', null, 'si es parte de una saga'], ['vol', 'Nº de tomo', 'text', ''], ['pages', 'Páginas', 'number', ''],
+      ['price', 'Precio (€)', 'text', '', null, 'p. ej. 9,95'], ['qty', 'Unidades', 'number', '', 'have'], ['date', 'Fecha de compra', 'date', '', 'have'],
+      ['store', 'Tienda', 'text', '', 'have'], ['gift', '🎁 Me vino de regalo (0 €)', 'checkbox', 'w', 'have'], ['read', '📖 Leído', 'checkbox', 'w', 'have'], ['loc', '📍 Ubicación (dónde lo tienes)', 'text', 'w', 'have', 'p. ej. Estantería salón'],
+      ['url', 'Enlace', 'url', 'w'], ['img', 'Portada (URL)', 'url', 'w'], ['notes', 'Notas', 'textarea', 'w'],
+    ],
+    title: it => it.name || (it.isbn ? 'ISBN ' + it.isbn : 'Sin título'),
+    meta: it => [it.author, it.series && (it.series + (it.vol ? ' nº ' + it.vol : '')), it.publisher, it.read && it.status === 'have' ? '📖 Leído' : ''].filter(Boolean).join(' · '),
+    autoImg: it => it.isbn ? `https://covers.openlibrary.org/b/isbn/${String(it.isbn).replace(/[^0-9Xx]/g, '')}-M.jpg?default=false` : '',
+  },
 };
 const KIND = {
   futbol: { label: 'Fútbol', svg: '<svg viewBox="0 0 32 32" class="kind"><circle cx="16" cy="16" r="15" fill="#fff"/><path d="M16 9l5 3.6-1.9 5.9h-6.2L11 12.6z" fill="#111"/><path d="M16 1v8M21 12.6l7.4-3M19.1 18.5l4.6 6.4M12.9 18.5l-4.6 6.4M11 12.6l-7.4-3" stroke="#111" stroke-width="1.6"/></svg>' },
   pokemon: { label: 'Pokémon', svg: '<svg viewBox="0 0 32 32" class="kind"><circle cx="16" cy="16" r="15" fill="#fff" stroke="#111" stroke-width="2"/><path d="M1 16a15 15 0 0 1 30 0z" fill="#e3350d" stroke="#111" stroke-width="2"/><circle cx="16" cy="16" r="5" fill="#fff" stroke="#111" stroke-width="2.5"/></svg>' },
   otra: { label: 'Otras', svg: '' },
+  libros: { label: 'Libros', svg: '' },
 };
 
 /* =================== Estado =================== */
-const ui = { tab: localStorage.getItem('stock-tab') || 'lego', sub: { lego: 'have', dbz: 'have' }, q: { lego: '', dbz: '' }, sort: { lego: 'recent', dbz: 'recent' },
-  kinds: { lego: localStorage.getItem('stock-kind-lego') || localStorage.getItem('stock-lkind') || 'set', dbz: localStorage.getItem('stock-kind-dbz') || 'figura' }, cview: 'cols', kind: 'all', col: null, cf: 'all', cg: 'none', cq: '', rq: '' };
+const ui = { tab: localStorage.getItem('stock-tab') || 'lego', sub: { lego: 'have', dbz: 'have', libros: 'have' }, q: { lego: '', dbz: '', libros: '' }, sort: { lego: 'recent', dbz: 'recent', libros: 'recent' },
+  kinds: { lego: localStorage.getItem('stock-kind-lego') || localStorage.getItem('stock-lkind') || 'set', dbz: localStorage.getItem('stock-kind-dbz') || 'figura', libros: 'libro' }, bview: localStorage.getItem('stock-bview') || 'cols', cview: 'cols', kind: 'all', col: null, cf: 'all', cg: 'none', cq: '', rq: '' };
 let COLS_BASE = [];
 const colsAll = () => {
   const custom = Object.entries(Store.get('cols')).map(([id, c]) => ({ ...c, id, custom: true }));
   const hidden = Store.get('colhide');
   return [...COLS_BASE, ...custom].filter(c => !hidden[c.id]);
 };
+const isBook = c => c && c.kind === 'libros';
+const cromosCols = () => colsAll().filter(c => !isBook(c)), bookCols = () => colsAll().filter(isBook);
 const marks = id => Store.get('cards-' + id);
 // Las especiales (p. ej. Limited Edition) son un extra: no cuentan para el % de completado
 const isExtra = (c, card) => (c.extra || []).includes(card[3]);
@@ -329,9 +345,10 @@ function renderTabs() {
   const counts = {
     lego: items('lego', 'have').reduce((a, b) => a + (Number(b.qty) || 1), 0),
     dbz: items('dbz', 'have').reduce((a, b) => a + (Number(b.qty) || 1), 0),
-    cromos: colsAll().length,
+    cromos: cromosCols().length,
+    libros: items('libros', 'have').reduce((a, b) => a + (Number(b.qty) || 1), 0) + bookCols().reduce((a, c) => a + colStats(c).allHave, 0),
   };
-  const T = [['lego', 'LEGO', 'icons/lego.svg'], ['dbz', 'Dragon Ball', 'icons/dbz.svg'], ['cromos', 'Cromos', 'icons/cromos.svg']];
+  const T = [['lego', 'LEGO', 'icons/lego.svg'], ['dbz', 'Dragon Ball', 'icons/dbz.svg'], ['cromos', 'Cromos', 'icons/cromos.svg'], ['libros', 'Libros', 'icons/libros.svg']];
   $('#tabs').innerHTML = T.map(([k, l, ic]) => `<button class="tab ${ui.tab === k ? 'on' : ''}" data-t="${k}"><img src="${ic}" alt="">${l}<span class="n">${counts[k]}</span></button>`).join('');
 }
 $('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; ui.tab = b.dataset.t; ui.col = null; localStorage.setItem('stock-tab', ui.tab); render(); scrollTo(0, 0); };
@@ -339,7 +356,7 @@ $('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) retu
 function render() {
   renderTabs();
   const fab = $('#fab');
-  if (ui.tab === 'cromos') { fab.hidden = true; renderCromos(); }
+  if (ui.tab === 'cromos' || (ui.tab === 'libros' && ui.bview === 'cols')) { fab.hidden = true; renderCromos(); }
   else { fab.hidden = false; fab.textContent = ui.sub[ui.tab] === 'want' ? '＋ Añadir a la lista de deseos' : '＋ Añadir'; renderItems(ui.tab); }
 }
 
@@ -350,6 +367,7 @@ const KINDS = {
          { k: 'minifig', l: 'Minifiguras', e: '🙂', one: 'Minifigura', u: ['minifigura', 'minifiguras'], icon: 'icons/minifig.svg', q: 'minifiguras' }],
   dbz: [{ k: 'figura', l: 'Figuras', e: '🐉', one: 'Figura', u: ['figura', 'figuras'], icon: 'icons/dbz.svg', q: 'figuras' },
         { k: 'udm', l: 'UDM', e: '🔑', one: 'UDM', u: ['UDM', 'UDM'], icon: 'icons/udm.svg', q: 'UDM' }],
+  libros: [{ k: 'libro', l: 'Libros sueltos', e: '📖', one: 'Libro', u: ['libro', 'libros'], icon: 'icons/libros.svg', q: 'libros' }],
 };
 const kindOf = (sec, it) => (KINDS[sec].find(x => x.k === it.kind) || KINDS[sec][0]).k;
 const kindInfo = (sec, k) => KINDS[sec].find(x => x.k === k) || KINDS[sec][0];
@@ -386,7 +404,7 @@ function renderItems(sec) {
   if (sec === 'lego' && pcs(base)) stats.push([pcs(base).toLocaleString('es-ES'), 'piezas']);
   const kc = k => everything.filter(i => kindOf(sec, i) === k && i.status === st).length;
   $('#view').innerHTML = `
-    <div class="chips" style="margin-bottom:10px">${KINDS[sec].map(x => `<button class="chip ${K.k === x.k ? 'on' : ''}" data-lk="${x.k}">${x.e} ${x.l} · ${kc(x.k)}</button>`).join('')}</div>
+    <div class="chips" style="margin-bottom:10px">${sec === 'libros' ? bookChips() : KINDS[sec].map(x => `<button class="chip ${K.k === x.k ? 'on' : ''}" data-lk="${x.k}">${x.e} ${x.l} · ${kc(x.k)}</button>`).join('')}</div>
     <div class="row" style="justify-content:space-between">
       <div class="seg"><button data-s="have" class="${st === 'have' ? 'on' : ''}">Los que tengo<span class="c">${have.length}</span></button><button data-s="want" class="${st === 'want' ? 'on' : ''}">Los que quiero<span class="c">${want.length}</span></button>${K.k === 'udm' ? `<button data-s="all">Lista completa<span class="c">${all.length}</span></button>` : ''}</div>
     </div>
@@ -404,6 +422,7 @@ function renderItems(sec) {
         : 'Pásame una captura de tu lista de deseos y la cargo, o añádelos con el botón ＋.'}</div>`}`;
   $('#view').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { ui.sub[sec] = b.dataset.s; render(); });
   $('#view').querySelectorAll('[data-lk]').forEach(b => b.onclick = () => { setKind(sec, b.dataset.lk); render(); });
+  bindBookChips();
   const qi = $('#q'); qi.oninput = () => { ui.q[sec] = qi.value; const p = qi.selectionStart; renderItems(sec); const n = $('#q'); n.focus(); n.setSelectionRange(p, p); };
   $('#sort').onchange = e => { ui.sort[sec] = e.target.value; renderItems(sec); };
   const pb = $('#pdfBtn'); if (pb) pb.onclick = () => sec === 'dbz' ? importPdfDbz() : importPdf();
@@ -482,7 +501,7 @@ function openItem(sec, id) {
   const src = imgOf(sec, it);
   const rows = S.fields.filter(f => f[0] !== 'img' && f[0] !== 'name' && it[f[0]]).map(([k, l]) => {
     let v = it[k];
-    if (k === 'gift') v = '🎁 Sí, 0 €'; else if (k === 'value') { const d = num(v) - (it.gift ? 0 : num(it.price) || 0); v = eur(num(v)) + (it.price || it.gift ? ` <span class="${d >= 0 ? 'ok' : 'bad'}-tx small">(${d >= 0 ? '+' : ''}${eur(d)} sobre lo que pagaste)</span>` : ''); }
+    if (k === 'gift') v = '🎁 Sí, 0 €'; else if (k === 'read') v = '📖 Sí'; else if (k === 'value') { const d = num(v) - (it.gift ? 0 : num(it.price) || 0); v = eur(num(v)) + (it.price || it.gift ? ` <span class="${d >= 0 ? 'ok' : 'bad'}-tx small">(${d >= 0 ? '+' : ''}${eur(d)} sobre lo que pagaste)</span>` : ''); }
     else if (k === 'price') v = it.gift && it.status === 'have' ? '0,00 € (regalo)' : eur(num(v)) + (it.priceOrig ? ` <span class="muted small">(${esc(it.priceOrig)}${it.fx ? ' · ' + esc(it.fx) : ''})</span>` : ''); else if (k === 'date') v = fdate(v); else if (k === 'url') v = `<a href="${esc(v)}" target="_blank" rel="noopener">Abrir enlace</a>`; else v = esc(v);
     return `<span>${esc(l.replace(/ \(.+\)/, ''))}</span><div>${v}</div>`;
   }).join('');
@@ -552,10 +571,28 @@ function editItem(sec, id, preset) {
         }, 350);
       });
     }
+    if (sec === 'libros') {
+      let tm, auto = {};
+      m.querySelector('#f').addEventListener('input', e => {
+        if (e.target.name !== 'isbn') return;
+        clearTimeout(tm); tm = setTimeout(async () => {
+          const f = m.querySelector('#f'), raw = e.target.value.replace(/[^0-9Xx]/g, '');
+          let h = m.querySelector('#numHint'); if (!h) { h = document.createElement('div'); h.id = 'numHint'; h.className = 'small w'; e.target.closest('label').after(h); }
+          if (raw.length < 10) { h.innerHTML = ''; return; }
+          h.innerHTML = '<span class="muted">Buscando…</span>';
+          const r = await bookLookup(raw);
+          if (!r) { h.innerHTML = '<span class="muted">No lo encuentro; rellénalo a mano.</span>'; return; }
+          for (const k of ['name', 'author', 'publisher', 'pages', 'img']) { const inp = f.elements[k]; if (inp && r[k] && (!inp.value.trim() || inp.value === auto[k])) inp.value = auto[k] = String(r[k]); }
+          h.innerHTML = `✓ ${esc(r.name)}${r.author ? ' · ' + esc(r.author) : ''}${r.publisher ? ' · ' + esc(r.publisher) : ''}`;
+          const src = r.img || SECTIONS.libros.autoImg({ isbn: raw });
+          if (!photo && src) { const pv = m.querySelector('#pv'); pv.className = 'ph'; pv.innerHTML = `<img src="${esc(src)}" onerror="phFail(this,'${SECTIONS.libros.icon}')">`; }
+        }, 400);
+      });
+    }
     m.querySelector('[data-a="x"]').onclick = close;
     m.querySelector('[data-a="ok"]').onclick = async () => {
       const o = read();
-      if (!o.name && !o.num) { toast(sec === 'lego' ? 'Pon al menos el nombre o el nº de set' : 'Pon al menos el nombre'); return; }
+      if (!o.name && !o.num && !o.isbn) { toast(sec === 'lego' ? 'Pon al menos el nombre o el nº de set' : sec === 'libros' ? 'Pon al menos el título o el ISBN' : 'Pon al menos el nombre'); return; }
       let fxMsg = null;
       if (o.price && it.priceOrig && o.price === it.price) { o.priceOrig = it.priceOrig; o.fx = it.fx; }   // sin cambios: se mantiene el original
       else { delete it.priceOrig; delete it.fx; try { fxMsg = await fixCurrency(o); } catch (e) { toast(e.message + '. Pon el precio en €.'); return; } }
@@ -778,6 +815,25 @@ async function importPdfDbz() {
   });
 }
 
+/* =================== Libros: colecciones (tomos) y libros sueltos =================== */
+function bookChips() {
+  const cs = bookCols(), t = cs.reduce((a, c) => a + colStats(c).allHave, 0), n = items('libros', 'have').length;
+  return `<button class="chip ${ui.bview === 'cols' ? 'on' : ''}" data-bv="cols">📚 Colecciones · ${t} tomos</button><button class="chip ${ui.bview === 'sueltos' ? 'on' : ''}" data-bv="sueltos">📖 Libros sueltos · ${n}</button>`;
+}
+function bindBookChips() { $('#view').querySelectorAll('[data-bv]').forEach(b => b.onclick = () => { ui.bview = b.dataset.bv; ui.col = null; try { localStorage.setItem('stock-bview', ui.bview); } catch (e) {} render(); }); }
+async function bookLookup(isbn) {
+  const k = String(isbn || '').replace(/[^0-9Xx]/g, ''); if (!/^(\d{9}[\dXx]|\d{13})$/.test(k)) return null;
+  try {
+    const j = await (await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:' + k)).json(), v = j.items && j.items[0] && j.items[0].volumeInfo;
+    if (v) return { name: [v.title, v.subtitle].filter(Boolean).join(': '), author: (v.authors || []).join(', '), publisher: v.publisher || '', pages: v.pageCount || '', img: v.imageLinks ? (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail || '').replace('http:', 'https:') : '' };
+  } catch (e) {}
+  try {
+    const v = await (await fetch(`https://openlibrary.org/isbn/${k}.json`)).json();
+    if (v && v.title) return { name: v.title, author: '', publisher: (v.publishers || []).join(', '), pages: v.number_of_pages || '', img: '' };
+  } catch (e) {}
+  return null;
+}
+
 /* =================== Cromos =================== */
 function posterInner(c, big) {
   const cover = Store.val('cover-' + c.id, 'd') || c.cover;
@@ -790,7 +846,8 @@ function posterInner(c, big) {
 }
 function renderCromos() {
   if (ui.col) { const c = colsAll().find(x => x.id === ui.col); if (c) return renderCol(c); ui.col = null; }
-  const cols = colsAll(), kinds = [...new Set(cols.map(c => c.kind || 'otra'))];
+  if (ui.tab === 'libros') return renderBookCols();
+  const cols = cromosCols(), kinds = [...new Set(cols.map(c => c.kind || 'otra'))];
   let list = ui.kind === 'all' ? cols : cols.filter(c => (c.kind || 'otra') === ui.kind);
   const tot = cols.reduce((a, c) => { const s = colStats(c); a.h += s.have; a.t += s.total; a.r += s.rep; return a; }, { h: 0, t: 0, r: 0 });
   $('#view').innerHTML = `
@@ -806,9 +863,21 @@ function renderCromos() {
   const nc = $('#newcol'); if (nc) nc.onclick = () => editCol();
   bindRepes();
 }
+function renderBookCols() {
+  const cols = bookCols(), tot = cols.reduce((a, c) => { const s = colStats(c); a.h += s.have; a.t += s.total; return a; }, { h: 0, t: 0 });
+  $('#view').innerHTML = `
+    <div class="chips" style="margin-bottom:10px">${bookChips()}</div>
+    <div class="stats"><div class="stat"><b>${tot.h}</b><span>de ${tot.t} tomos</span></div><div class="stat"><b>${tot.t - tot.h}</b><span>me faltan</span></div><div class="stat"><b>${cols.length}</b><span>colecciones</span></div></div>
+    <div class="posters">${cols.map(c => { const s = colStats(c); return `<button class="poster" data-c="${esc(c.id)}">${posterInner(c)}<div class="pname">${esc(c.name)}</div><div class="psub">${s.have}/${s.total} tomos · ${s.pct}%</div>${lastAdded(c) ? `<div class="psub">🕓 ${fts(lastAdded(c))}</div>` : ''}</button>`; }).join('')}
+      <button class="poster" id="newcol"><div class="addposter">＋<br>Nueva colección</div></button></div>`;
+  bindBookChips();
+  $('#view').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { ui.col = b.dataset.c; ui.cf = 'all'; ui.cq = ''; ui.cg = 'none'; render(); scrollTo(0, 0); });
+  $('#newcol').onclick = () => editCol(null, true);
+}
 const typeLabel = (c, t) => (c.types && c.types[t || '']) || t || 'Básica';
 function tileHtml(c, card, n, showRep) {
   const [no, name, team, t] = card;
+  if (isBook(c)) return `<div class="ct ${n > 0 ? 'own' : ''}" data-no="${esc(no)}" role="button" tabindex="0"><span class="no">${esc(no)}</span><span class="cn"><b>${esc(name)}</b><span>${esc(team || '')}</span></span></div>`;
   return `<div class="ct ${n > 0 ? 'own' : ''}" data-no="${esc(no)}" role="button" tabindex="0">
     <span class="no">${esc(no)}</span>
     <span class="cn"><b>${esc(name)}${t ? `<span class="ty">${esc(typeLabel(c, t))}</span>` : ''}</b><span>${esc(team || '')}</span></span>
@@ -826,7 +895,8 @@ function lastAdded(c) {
 }
 const fts = ms => ms ? new Date(ms).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 function renderCol(c) {
-  const m = marks(c.id), s = colStats(c);
+  const m = marks(c.id), s = colStats(c), B = isBook(c);
+  if (B) ui.cg = c.group || 'none';
   const q = norm(ui.cq);
   let cards = c.cards.filter(card => {
     const n = m[card[0]] || 0;
@@ -855,19 +925,20 @@ function renderCol(c) {
     <div class="hero">${posterInner(c, true)}
       <div style="flex:1;min-width:0"><div class="muted small">${esc([c.publisher, KIND[c.kind || 'otra'].label, c.year].filter(Boolean).join(' · '))}</div><h2>${esc(c.name)}</h2>
         <div class="prog"><i style="width:${s.pct}%"></i></div>
-        <div class="small"><b>${s.have}</b> de ${s.total} · <b>${s.pct}%</b> · faltan <b>${s.miss}</b> · repetidas <b>${s.rep}</b></div>
+        <div class="small">${B ? `<b>${s.have}</b> de ${s.total} tomos · <b>${s.pct}%</b> · me faltan <b>${s.miss}</b>` : `<b>${s.have}</b> de ${s.total} · <b>${s.pct}%</b> · faltan <b>${s.miss}</b> · repetidas <b>${s.rep}</b>`}</div>
+        ${B && (c.author || c.publisher) ? `<div class="small muted">${esc([c.author, c.publisher].filter(Boolean).join(' · '))}</div>` : ''}
         ${s.xt ? `<div class="small" style="margin-top:2px">⭐ Especiales (no cuentan para el %): <b>${s.xh}</b> de ${s.xt} · <b>${s.xpct}%</b> · faltan <b>${s.xmiss}</b></div>` : ''}
-        <div class="small muted" style="margin-top:4px">🕓 Última revisión: ${lastAdded(c) ? fts(lastAdded(c)) : 'todavía sin cromos'}</div>
-        <div class="row" style="margin-top:8px"><button class="btn sm" id="copyMiss">🔁 Faltas y repetidas</button><button class="btn sm ghost" id="colMenu">⋯ Más</button></div></div></div>
+        <div class="small muted" style="margin-top:4px">🕓 ${B ? 'Último tomo añadido' : 'Última revisión'}: ${lastAdded(c) ? fts(lastAdded(c)) : B ? 'todavía ninguno' : 'todavía sin cromos'}</div>
+        <div class="row" style="margin-top:8px"><button class="btn sm" id="copyMiss">${B ? '📋 Los que me faltan' : '🔁 Faltas y repetidas'}</button><button class="btn sm ghost" id="colMenu">⋯ Más</button></div></div></div>
     <div class="tools" style="margin-top:0">
-      <div class="chips">${[['all', 'Todas', s.all], ['miss', 'Me faltan', s.miss + s.xmiss], ['have', 'Las tengo', s.allHave], ['rep', 'Repetidas', s.rep]].map(([k, l, n]) => `<button class="chip ${ui.cf === k ? 'on' : ''}" data-f="${k}">${l} · ${n}</button>`).join('')}</div>
+      <div class="chips">${(B ? [['all', 'Todos', s.all], ['miss', 'Me faltan', s.miss], ['have', 'Los tengo', s.allHave]] : [['all', 'Todas', s.all], ['miss', 'Me faltan', s.miss + s.xmiss], ['have', 'Las tengo', s.allHave], ['rep', 'Repetidas', s.rep]]).map(([k, l, n]) => `<button class="chip ${ui.cf === k ? 'on' : ''}" data-f="${k}">${l} · ${n}</button>`).join('')}</div>
     </div>
     <div class="tools">
-      <input class="in search" id="cq" placeholder="Buscar jugador, equipo, nº…" value="${esc(ui.cq)}">
-      <select class="in" id="cg"><option value="none" ${ui.cg === 'none' ? 'selected' : ''}>Por número</option><option value="team" ${ui.cg === 'team' ? 'selected' : ''}>Por equipo</option><option value="type" ${ui.cg === 'type' ? 'selected' : ''}>Por tipo de carta</option></select>
+      <input class="in search" id="cq" placeholder="${B ? 'Buscar tomo…' : 'Buscar jugador, equipo, nº…'}" value="${esc(ui.cq)}">
+      <select class="in" id="cg" ${B ? 'hidden' : ''}><option value="none" ${ui.cg === 'none' ? 'selected' : ''}>Por número</option><option value="team" ${ui.cg === 'team' ? 'selected' : ''}>Por equipo</option><option value="type" ${ui.cg === 'type' ? 'selected' : ''}>Por tipo de carta</option></select>
     </div>
-    <div class="quick"><span class="small muted">Marcar rápido:</span><input class="in" id="qn" placeholder="Números: 12, 15, 200-210${(p => p ? `, ${p}1-${p}5` : '')(((c.cards.find(cd => /^[A-Z]+\d/.test(cd[0])) || [''])[0].match(/^[A-Z]+/) || [''])[0])}" inputmode="text">
-      <button class="btn sm pri" data-qm="have">Las tengo</button><button class="btn sm" data-qm="rep">+1 repetida</button><button class="btn sm ghost" data-qm="off">Quitar</button></div>
+    <div class="quick"><span class="small muted">Marcar rápido:</span><input class="in" id="qn" placeholder="${B ? 'Tomos: 1-10, 15' : 'Números: 12, 15, 200-210'}${B ? '' : (p => p ? `, ${p}1-${p}5` : '')(((c.cards.find(cd => /^[A-Z]+\d/.test(cd[0])) || [''])[0].match(/^[A-Z]+/) || [''])[0])}" inputmode="text">
+      <button class="btn sm pri" data-qm="have">${B ? 'Los tengo' : 'Las tengo'}</button>${B ? '' : '<button class="btn sm" data-qm="rep">+1 repetida</button>'}<button class="btn sm ghost" data-qm="off">Quitar</button></div>
     <div class="cgrid" id="cgrid">${html || '<div class="empty" style="grid-column:1/-1">' + (ui.cf === 'miss' ? '<b>¡No te falta ninguna! 🎉</b>' : 'Nada que mostrar') + '</div>'}</div>
     ${c.note ? `<p class="muted small" style="margin-top:16px">${esc(c.note)}</p>` : ''}`;
   $('#back').onclick = () => { ui.col = null; render(); };
@@ -887,11 +958,11 @@ function renderCol(c) {
     for (const no of nos) { const n = mm[no] || 0; o[no] = b.dataset.qm === 'have' ? Math.max(1, n) : b.dataset.qm === 'rep' ? Math.max(1, n) + (n > 0 ? 1 : 0) : null; }
     if (b.dataset.qm !== 'off') noteAdded(c);
     Store.setMany('cards-' + c.id, o);
-    toast(`${nos.length} carta${nos.length > 1 ? 's' : ''} ${b.dataset.qm === 'have' ? 'marcadas' : b.dataset.qm === 'rep' ? 'con repetida' : 'quitadas'}`);
+    toast(B ? `${nos.length} tomo${nos.length > 1 ? 's' : ''} ${b.dataset.qm === 'have' ? 'marcados' : 'quitados'}` : `${nos.length} carta${nos.length > 1 ? 's' : ''} ${b.dataset.qm === 'have' ? 'marcadas' : b.dataset.qm === 'rep' ? 'con repetida' : 'quitadas'}`);
     $('#qn').value = '';
   });
   $('#qn').onkeydown = e => { if (e.key === 'Enter') $('[data-qm="have"]').click(); };
-  $('#copyMiss').onclick = () => tradeList([c]);
+  $('#copyMiss').onclick = () => tradeList([c], B);
   $('#colMenu').onclick = () => colMenu(c);
 }
 /* ---- Lista para cambiar: faltas y repetidas, para copiar, compartir o imprimir ---- */
@@ -913,16 +984,16 @@ function tradeText(cs, opt) {
     return L.join('\n');
   }).join('\n\n');
 }
-function tradeList(cs0) {
-  const opt = { miss: true, rep: true, extra: true, names: false, all: false };
-  modal(`<h3>🔁 Faltas y repetidas</h3>
+function tradeList(cs0, book) {
+  const opt = { miss: true, rep: !book, extra: true, names: false, all: false };
+  modal(`<h3>${book ? '📋 Tomos que me faltan' : '🔁 Faltas y repetidas'}</h3>
     <div class="row" style="flex-wrap:wrap;gap:12px;margin-bottom:8px">
-      ${[['miss', 'Faltas'], ['rep', 'Repetidas'], ['extra', 'Especiales'], ['names', 'Con nombres'], ['all', 'Todas las colecciones']].map(([k, l]) => `<label class="row small" style="gap:6px"><input type="checkbox" data-o="${k}" ${opt[k] ? 'checked' : ''}>${l}</label>`).join('')}
+      ${(book ? [['all', 'Todas las colecciones']] : [['miss', 'Faltas'], ['rep', 'Repetidas'], ['extra', 'Especiales'], ['names', 'Con nombres'], ['all', 'Todas las colecciones']]).map(([k, l]) => `<label class="row small" style="gap:6px"><input type="checkbox" data-o="${k}" ${opt[k] ? 'checked' : ''}>${l}</label>`).join('')}
     </div>
     <textarea class="in" id="tt" rows="12" readonly style="width:100%;font:13px/1.4 ui-monospace,monospace"></textarea>
     <div class="acts"><button class="btn ghost" data-a="x">Cerrar</button><button class="btn" data-a="pr">🖨️ Imprimir</button>${navigator.share ? '<button class="btn" data-a="sh">📤 Compartir</button>' : ''}<button class="btn pri" data-a="cp">📋 Copiar</button></div>`,
   (m, close) => {
-    const txt = () => tradeText(opt.all ? colsAll() : cs0, opt);
+    const txt = () => tradeText(opt.all ? (book ? bookCols() : cromosCols()) : cs0, opt);
     const draw = () => { m.querySelector('#tt').value = txt(); };
     m.querySelectorAll('[data-o]').forEach(i => i.onchange = () => { opt[i.dataset.o] = i.checked; draw(); });
     m.querySelector('.acts').onclick = async e => {
@@ -994,7 +1065,8 @@ function colMenu(c) {
     }
   });
 }
-function editCol(c) {
+function editCol(c, book) {
+  if (book || isBook(c)) return editBookCol(c);
   const isNew = !c;
   c = c || { name: '', year: '', kind: 'futbol', publisher: 'Panini', colors: ['#24324a', '#4a6aa8', '#ffd400'], cards: [] };
   const txt = c.cards.map(cd => cd.filter((x, i) => i < 3 || x).join('|')).join('\n');
@@ -1022,6 +1094,34 @@ function editCol(c) {
       const out = { name: g('name'), year: g('year'), kind: g('kind'), publisher: g('publisher'), colors: [g('c0'), g('c1'), g('c2')], cards, types: {} };
       [...new Set(cards.map(cd => cd[3]).filter(Boolean))].forEach(t => out.types[t] = t);
       Store.set('cols', c.id || ('c' + uid()), out);
+      close(); toast('Colección guardada');
+    };
+  });
+}
+
+function editBookCol(c) {
+  const isNew = !c;
+  c = c || { name: '', kind: 'libros', publisher: '', author: '', colors: ['#2b3445', '#4c5a75', '#e5a00d'], cards: [] };
+  const n0 = c.cards.length;
+  modal(`<h3>${isNew ? 'Nueva colección de libros' : 'Editar colección'}</h3>
+    <form class="frm" id="f">
+      <label class="w">Nombre<input class="in" name="name" value="${esc(c.name)}" placeholder="One Piece"></label>
+      <label>Autor<input class="in" name="author" value="${esc(c.author || '')}"></label>
+      <label>Editorial<input class="in" name="publisher" value="${esc(c.publisher || '')}"></label>
+      <label>Nº de tomos<input class="in" name="n" type="number" min="1" max="500" value="${n0 || ''}"></label>
+      <label>Año<input class="in" name="year" value="${esc(c.year || '')}"></label>
+      <label>Colores carátula<span class="row"><input type="color" name="c0" value="${c.colors[0]}"><input type="color" name="c1" value="${c.colors[1]}"><input type="color" name="c2" value="${c.colors[2] || '#ffffff'}"></span></label>
+    </form>
+    <p class="muted small">Si sale un tomo nuevo, sube el nº de tomos. La portada la puedes poner con una foto desde «⋯ Más».</p>
+    <div class="acts"><button class="btn ghost" data-a="x">Cancelar</button><button class="btn pri" data-a="ok">Guardar</button></div>`,
+  (m, close) => {
+    m.querySelector('[data-a="x"]').onclick = close;
+    m.querySelector('[data-a="ok"]').onclick = () => {
+      const fd = new FormData(m.querySelector('#f')), g = k => String(fd.get(k) || '').trim(), n = Math.min(500, Number(g('n')) || 0);
+      if (!g('name')) return toast('Ponle nombre');
+      if (!n) return toast('¿Cuántos tomos tiene?');
+      const cards = Array.from({ length: n }, (_, i) => (c.cards[i] && c.cards[i][1] !== 'Tomo ' + (i + 1)) ? c.cards[i] : [String(i + 1), 'Tomo ' + (i + 1), '', '']);
+      Store.set('cols', c.custom ? c.id : ('b' + uid()), { name: g('name'), author: g('author'), publisher: g('publisher'), year: g('year'), kind: 'libros', colors: [g('c0'), g('c1'), g('c2')], cards, types: {} });
       close(); toast('Colección guardada');
     };
   });
@@ -1111,19 +1211,19 @@ async function backupsScreen() {
 /* =================== Resumen =================== */
 function statsScreen() {
   const unit = b => Number(b.qty) || 1, paid = b => b.gift ? 0 : (num(b.price) || 0) * unit(b);
-  const H = [...items('lego', 'have').map(i => ({ ...i, sec: 'lego' })), ...items('dbz', 'have').map(i => ({ ...i, sec: 'dbz' }))];
-  const W = [...items('lego', 'want').map(i => ({ ...i, sec: 'lego' })), ...items('dbz', 'want').map(i => ({ ...i, sec: 'dbz' }))];
+  const H = ['lego', 'dbz', 'libros'].flatMap(sec => items(sec, 'have').map(i => ({ ...i, sec })));
+  const W = ['lego', 'dbz', 'libros'].flatMap(sec => items(sec, 'want').map(i => ({ ...i, sec })));
   const sum = (l, f) => l.reduce((a, b) => a + f(b), 0);
   const by = (l, key) => { const o = {}; for (const b of l) { const k = key(b); if (!k) continue; (o[k] = o[k] || { n: 0, e: 0 }); o[k].n += unit(b); o[k].e += paid(b); } return o; };
   const bars = (o, sortFn, lab = k => k) => { const e = Object.entries(o).sort(sortFn), mx = Math.max(1, ...e.map(([, v]) => v.e)); return e.map(([k, v]) => `<div class="sbar"><span class="sl">${esc(lab(k))}</span><span class="sb"><i style="width:${Math.max(2, v.e * 100 / mx)}%"></i></span><span class="sv">${eur(v.e)}<small> · ${v.n}</small></span></div>`).join('') || '<p class="muted small">Sin datos todavía.</p>'; };
-  const kinds = by(H, b => (b.sec === 'lego' ? 'LEGO · ' : 'Dragon Ball · ') + kindInfo(b.sec, kindOf(b.sec, b)).l);
+  const kinds = by(H, b => b.sec === 'libros' ? 'Libros' : (b.sec === 'lego' ? 'LEGO · ' : 'Dragon Ball · ') + kindInfo(b.sec, kindOf(b.sec, b)).l);
   const months = by(H.filter(b => b.date), b => b.date.slice(0, 7));
   const mlab = k => new Date(k + '-01').toLocaleDateString('es-ES', { month: 'short', year: 'numeric' });
   const stores = by(H, b => b.gift ? '🎁 Regalos' : b.store || 'Sin tienda');
   const gifts = H.filter(b => b.gift), noPrice = H.filter(b => !b.gift && !num(b.price));
   const legoH = H.filter(b => b.sec === 'lego'), valued = legoH.filter(b => num(b.value)), vPaid = sum(valued, paid), vNow = sum(valued, b => num(b.value) * unit(b));
   const wish = sum(W, b => num(b.price) || 0), wishLego = W.filter(b => b.sec === 'lego');
-  const cols = colsAll(), cs = cols.map(c => [c, colStats(c)]);
+  const cols = cromosCols(), cs = cols.map(c => [c, colStats(c)]), bcs = bookCols().map(c => [c, colStats(c)]), lib = items('libros', 'have');
   modal(`<h3>📊 Resumen de tu colección</h3>
     <div class="kpis">
       <div><b>${eur(sum(H, paid))}</b><span>gastado en ${sum(H, unit)} objetos</span></div>
@@ -1137,6 +1237,7 @@ function statsScreen() {
     <h4>💶 Valor de tus LEGO</h4>${valued.length ? `<p class="small">De ${valued.length} de ${legoH.length} sets con valor apuntado: pagaste <b>${eur(vPaid)}</b> y hoy valen <b>${eur(vNow)}</b> <span class="${vNow >= vPaid ? 'ok' : 'bad'}-tx">(${vNow >= vPaid ? '+' : ''}${eur(vNow - vPaid)})</span>.</p>` : '<p class="muted small">Apunta el «Valor actual» en la ficha de tus sets (tienes enlaces a BrickEconomy y BrickLink) y aquí verás cuánto vale tu colección.</p>'}
     ${wishLego.some(b => b.retiring) ? `<p class="small">⏳ ${wishLego.filter(b => b.retiring).length} sets de tu lista de deseos se retiran pronto.</p>` : ''}
     <h4>🃏 Cromos</h4>${cs.map(([c, st]) => `<div class="sbar"><span class="sl">${esc(c.name)}</span><span class="sb"><i style="width:${st.pct}%"></i></span><span class="sv">${st.pct}%<small> · faltan ${st.miss} · rep. ${st.rep}</small></span></div>`).join('')}
+    <h4>📚 Libros</h4>${bcs.map(([c, st]) => `<div class="sbar"><span class="sl">${esc(c.name)}</span><span class="sb"><i style="width:${st.pct}%"></i></span><span class="sv">${st.have}/${st.total}<small> · faltan ${st.miss}</small></span></div>`).join('')}<p class="small muted">${lib.length} libro${lib.length === 1 ? '' : 's'} suelto${lib.length === 1 ? '' : 's'}${lib.some(b => b.read) ? ' · ' + lib.filter(b => b.read).length + ' leídos' : ''}</p>
     ${noPrice.length ? `<p class="muted small" style="margin-top:10px">${noPrice.length} cosas que tienes no tienen precio y no cuentan en el gasto.</p>` : ''}
     <div class="acts"><button class="btn pri" data-x>Cerrar</button></div>`, (m, close) => m.querySelector('[data-x]').onclick = close);
 }

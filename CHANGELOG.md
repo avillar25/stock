@@ -1,5 +1,11 @@
 # Cambios
 
+## v1.11.0
+- 📚 Nuevo apartado Libros, con dos partes:
+- Colecciones: Dragon Ball Legend (18 tomos en 3 estuches), Dragon Ball Super (24 tomos) y Detective Conan Nueva Edición (53 tomos), con portada. Tocas un tomo para marcarlo o usas «Marcar rápido» (1-10, 15). Puedes crear más colecciones con su nº de tomos.
+- Libros sueltos: lo que tienes y lo que quieres; al escribir el ISBN se rellenan el título, el autor, la editorial, las páginas y la portada. Campo «📖 Leído».
+- El resumen 📊 incluye los libros.
+
 ## v1.10.1
 - UDM: los que están en «✅ visto en casa» quedan bloqueados en la lista completa; un toque sin querer ya no los devuelve a «me falta». Para cambiarlos, abre su ficha (⋯) → «↩️ Quitar visto en casa».
 

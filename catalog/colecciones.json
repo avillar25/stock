@@ -65,5 +65,54 @@
     "extra": [
       "LE"
     ]
+  },
+  {
+    "id": "libros-db-legend",
+    "name": "Dragon Ball Legend",
+    "year": "2024-25",
+    "kind": "libros",
+    "publisher": "Planeta Cómic",
+    "author": "Akira Toriyama",
+    "file": "../libros/db-legend.txt",
+    "colors": [
+      "#f39c12",
+      "#c0392b",
+      "#fff"
+    ],
+    "cover": "covers/libros-db-legend.jpg",
+    "note": "Edición limitada del 40 aniversario: 18 tomos en 3 estuches de 6 (nov. 2024 – dic. 2025). Colección cerrada.",
+    "group": "team"
+  },
+  {
+    "id": "libros-db-super",
+    "name": "Dragon Ball Super",
+    "year": "2017–",
+    "kind": "libros",
+    "publisher": "Planeta Cómic",
+    "author": "Akira Toriyama y Toyotarô",
+    "file": "../libros/db-super.txt",
+    "colors": [
+      "#1e3c72",
+      "#2a5298",
+      "#ffcc00"
+    ],
+    "cover": "covers/libros-db-super.jpg",
+    "note": "Serie abierta: 24 tomos publicados (el 24 salió el 1/4/2026). Cuando salga uno nuevo, pídemelo y lo añado."
+  },
+  {
+    "id": "libros-conan-ne",
+    "name": "Detective Conan (Nueva Edición)",
+    "year": "2011–",
+    "kind": "libros",
+    "publisher": "Planeta Cómic",
+    "author": "Gosho Aoyama",
+    "file": "../libros/conan-ne.txt",
+    "colors": [
+      "#6b4a2b",
+      "#a67c52",
+      "#fff"
+    ],
+    "cover": "covers/libros-conan-ne.jpg",
+    "note": "La de la tapa marrón. Serie abierta: 53 tomos publicados (el 53 salió el 16/9/2026). Cuando salga uno nuevo, pídemelo y lo añado."
   }
 ]
