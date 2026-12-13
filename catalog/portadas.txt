@@ -2,3 +2,6 @@
 # id  url
 adrenalyn-euro-2012 https://www.euro-soccer-cards.com/88078-thickbox_default/Binder-Adrenalyn-XL-Uefa-Euro-2012-Starter-Pack-Panini.jpg
 adrenalyn-liga-2011-12 https://www.panini.es/media/catalog/product/0/0/002240b_liga-tc-2011-12_1.jpg
+libros-db-legend https://www.thecomicco.com/imagenes_grandes/9788411/978841161588.JPG
+libros-db-super https://www.lacasadeel.net/wp-content/uploads/2017/06/dragon-ball-super-planeta-1-379x600.jpg
+libros-conan-ne https://www.frikomics.com/1296815-medium_default/detective-conan-01-nueva-edicion-9788468475684-planeta-comic.jpg
