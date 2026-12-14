@@ -1,0 +1,205 @@
+1|Phoenix|Héroe|RF
+2|Captain Marvel|Héroe|RF
+3|The Hulk|Héroe|RF
+4|Iron Man|Héroe|RF
+5|Spider-Man|Héroe|RF
+6|Storm|Héroe|RF
+7|Punisher|Héroe|RF
+8|Silver Surfer|Héroe|RF
+9|Black Bolt|Héroe|RF
+10|Galactus|Villano|RF
+11|Blackheart|Villano|RF
+12|Green Goblin|Villano|RF
+13|Loki|Villano|RF
+14|Apocalypse|Villano|RF
+15|Carnage|Villano|RF
+16|Dracula|Villano|RF
+17|Valkyrie|Héroe|MF
+18|Falcon|Héroe|MF
+19|Hellcat|Héroe|MF
+20|Beast|Héroe|MF
+21|Ice Man|Héroe|MF
+22|Daredevil|Héroe|MF
+23|Doctor Strange|Héroe|MF
+24|Havok|Héroe|MF
+25|Polaris|Héroe|MF
+26|Radioactive Man|Héroe|MF
+27|Sage|Héroe|MF
+28|Wolverine|Héroe|MF
+29|Bullseye|Villano|MF
+30|Crossbones|Villano|MF
+31|Daken|Villano|MF
+32|The Fury|Villano|MF
+33|Hydro-Man|Villano|MF
+34|Nightmare|Villano|MF
+35|Sabretooth|Villano|MF
+36|Red Skull|Villano|MF
+37|Ultron|Villano|MF
+38|Scorpion|Villano|MF
+39|The Red Hulk|Villano|MF
+40|Venom|Villano|MF
+41|Archangel|Héroe|
+42|Americop|Héroe|
+43|Ant-Man|Héroe|
+44|Beast|Héroe|
+45|Beetle|Héroe|
+46|Black Bolt|Héroe|
+47|Black Widow|Héroe|
+48|Blade|Héroe|
+49|Blue Diamond|Héroe|
+50|Captain America|Héroe|
+51|Captain Marvel|Héroe|
+52|Colossus|Héroe|
+53|Crimson Crusader|Héroe|
+54|Cyclops|Héroe|
+55|Daredevil|Héroe|
+56|Dazzler|Héroe|
+57|Doctor Strange|Héroe|
+58|Electra|Héroe|
+59|Elixir|Héroe|
+60|Falcon|Héroe|
+61|Firebird|Héroe|
+62|Firestar|Héroe|
+63|Nick Fury|Héroe|
+64|Gambit|Héroe|
+65|Ghost Rider|Héroe|
+66|Gravity|Héroe|
+67|Gorilla-Man|Héroe|
+68|Havok|Héroe|
+69|Hawkeye|Héroe|
+70|Human Torch|Héroe|
+71|Hellcat|Héroe|
+72|The Hulk|Héroe|
+73|Ice Man|Héroe|
+74|Invisible Woman|Héroe|
+75|Iron Man|Héroe|
+76|Karma|Héroe|
+77|Lionheart|Héroe|
+78|Living Mummy|Héroe|
+79|Longshot|Héroe|
+80|Medusa|Héroe|
+81|Moonstar|Héroe|
+82|Mr Fantastic|Héroe|
+83|Ms. Marvel|Héroe|
+84|Nightcrawler|Héroe|
+85|Nighthawk|Héroe|
+86|Nocturne|Héroe|
+87|Odin|Héroe|
+88|Paladin|Héroe|
+89|Patriot|Héroe|
+90|Photon|Héroe|
+91|Phoenix|Héroe|
+92|Polaris|Héroe|
+93|Prodigy|Héroe|
+94|Professor X|Héroe|
+95|Psylocke|Héroe|
+96|Quicksilver|Héroe|
+97|Radioactive Man|Héroe|
+98|Rage|Héroe|
+99|Rogue|Héroe|
+100|Ryder|Héroe|
+101|Sage|Héroe|
+102|She-Hulk|Héroe|
+103|Silver Surfer|Héroe|
+104|Siryn|Héroe|
+105|Spider-Man|Héroe|
+106|Spider-Woman|Héroe|
+107|Storm|Héroe|
+108|Terror|Héroe|
+109|Punisher|Héroe|
+110|The Thing|Héroe|
+111|Thor|Héroe|
+112|Valkyrie|Héroe|
+113|Venus|Héroe|
+114|Vision|Héroe|
+115|Warlock|Héroe|
+116|Wasp|Héroe|
+117|Wolverine|Héroe|
+118|Jimmy Woo|Héroe|
+119|Abomination|Villano|
+120|Anaconda|Villano|
+121|Apocalypse|Villano|
+122|Avalanche|Villano|
+123|Blackheart|Villano|
+124|Blob|Villano|
+125|Bloodscream|Villano|
+126|Bullseye|Villano|
+127|Callisto|Villano|
+128|Carnage|Villano|
+129|Crossbones|Villano|
+130|Chameleon|Villano|
+131|Diablo|Villano|
+132|Daken|Villano|
+133|Doctor Octopus|Villano|
+134|Dracula|Villano|
+135|Dragon Man|Villano|
+136|Ego|Villano|
+137|Exodus|Villano|
+138|The Fury|Villano|
+139|Galactus|Villano|
+140|Gazer|Villano|
+141|Genesis|Villano|
+142|Green Goblin|Villano|
+143|Grim Reaper|Villano|
+144|Hammerhead|Villano|
+145|Hurricane|Villano|
+146|Hydro-Man|Villano|
+147|Isbisa|Villano|
+148|Jackal|Villano|
+149|Jolt|Villano|
+150|Juggernaut|Villano|
+151|Kaine|Villano|
+152|Kingpin|Villano|
+153|Kraven|Villano|
+154|Lady Bullseye|Villano|
+155|Lady Deathstrike|Villano|
+156|Loki|Villano|
+157|Looter|Villano|
+158|Lord Templar|Villano|
+159|Magneto|Villano|
+160|Magnus|Villano|
+161|Mandarin|Villano|
+162|Man-Thing|Villano|
+163|Mastermind|Villano|
+164|Maximus|Villano|
+165|Mephisto|Villano|
+166|Mole Man|Villano|
+167|Mr Sinister|Villano|
+168|Mystique|Villano|
+169|Nightmare|Villano|
+170|Night Thrasher|Villano|
+171|Puma|Villano|
+172|Pyro|Villano|
+173|Quasimodo|Villano|
+174|Red Skull|Villano|
+175|Red Raven|Villano|
+176|Roughhouse|Villano|
+177|Sabretooth|Villano|
+178|Sandman|Villano|
+179|Scorpion|Villano|
+180|Titania|Villano|
+181|The Red Hulk|Villano|
+182|The Skrulls|Villano|
+183|Titanium Man|Villano|
+184|Ultron|Villano|
+185|Viper|Villano|
+186|Venom|Villano|
+187|War Machine|Villano|
+188|Whiplash|Villano|
+189|Shield|Arma|ARMA
+190|Ballistic Knife|Arma|ARMA
+191|Billy Club|Arma|ARMA
+192|Battle Staves|Arma|ARMA
+193|Claws|Arma|ARMA
+194|Shurikens|Arma|ARMA
+195|Twin Sais|Arma|ARMA
+196|Tail|Arma|ARMA
+197|Repulsor Rays|Arma|ARMA
+198|Cosmic Cube|Arma|ARMA
+199|Mjolnir|Arma|ARMA
+200|Pumpkin Bombs|Arma|ARMA
+LE1|Human Torch|Héroe|LE
+LE2|Captain America|Héroe|LE
+LE3|Thor|Héroe|LE
+LE4|Captain America|Héroe|LE
+LE5|Thor|Héroe|LE

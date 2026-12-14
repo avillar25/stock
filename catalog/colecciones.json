@@ -67,6 +67,31 @@
     ]
   },
   {
+    "id": "marvel-hero-attax-1",
+    "name": "Marvel Hero Attax Serie 1",
+    "year": "2011-12",
+    "kind": "otra",
+    "publisher": "Topps",
+    "file": "hero-attax-1.txt",
+    "colors": [
+      "#b00b1e",
+      "#1d1d1f",
+      "#f5c518"
+    ],
+    "cover": "covers/marvel-hero-attax-1.jpg",
+    "types": {
+      "": "Básica",
+      "RF": "Rainbow Foil",
+      "MF": "Mirror Foil",
+      "ARMA": "Arma",
+      "LE": "Limited Edition"
+    },
+    "extra": [
+      "LE"
+    ],
+    "note": "200 cartas: 1–16 Rainbow Foil, 17–40 Mirror Foil, 41–118 héroes, 119–188 villanos, 189–200 armas; y 5 Limited Edition aparte (LE1–LE5)."
+  },
+  {
     "id": "libros-db-legend",
     "name": "Dragon Ball Legend",
     "year": "2024-25",

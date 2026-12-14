@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.11.1
+- Cromos: nueva colección Marvel Hero Attax Serie 1 (Topps): 200 cartas (Rainbow Foil, Mirror Foil, héroes, villanos y armas) y las 5 Limited Edition aparte, con portada.
+
 ## v1.11.0
 - 📚 Nuevo apartado Libros, con dos partes:
 - Colecciones: Dragon Ball Legend (18 tomos en 3 estuches), Dragon Ball Super (24 tomos) y Detective Conan Nueva Edición (53 tomos), con portada. Tocas un tomo para marcarlo o usas «Marcar rápido» (1-10, 15). Puedes crear más colecciones con su nº de tomos.
