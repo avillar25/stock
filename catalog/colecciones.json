@@ -84,12 +84,14 @@
       "RF": "Rainbow Foil",
       "MF": "Mirror Foil",
       "ARMA": "Arma",
-      "LE": "Limited Edition"
+      "LE": "Limited Edition",
+      "CAM": "Película Capitán América",
+      "THM": "Película Thor"
     },
     "extra": [
       "LE"
     ],
-    "note": "200 cartas: 1–16 Rainbow Foil, 17–40 Mirror Foil, 41–118 héroes, 119–188 villanos, 189–200 armas; y 5 Limited Edition aparte (LE1–LE5)."
+    "note": "200 cartas numeradas (1–16 Rainbow Foil, 17–40 Mirror Foil, 41–118 héroes, 119–188 villanos, 189–200 armas), 32 de las películas (Capitán América: CA y CA1–CA15; Thor: T y T1–T15) y 5 Limited Edition aparte (LE1–LE5)."
   },
   {
     "id": "libros-db-legend",

@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.11.2
+- Marvel Hero Attax Serie 1: añadidas las 32 cartas de las películas (Capitán América CA1–CA15 y Thor T1–T15, más las dos sin número «CA» y «T»).
+
 ## v1.11.1
 - Cromos: nueva colección Marvel Hero Attax Serie 1 (Topps): 200 cartas (Rainbow Foil, Mirror Foil, héroes, villanos y armas) y las 5 Limited Edition aparte, con portada.
 

@@ -198,6 +198,38 @@
 198|Cosmic Cube|Arma|ARMA
 199|Mjolnir|Arma|ARMA
 200|Pumpkin Bombs|Arma|ARMA
+CA|Captain America (sin número)|Película|CAM
+CA1|Peggy Carter|Película|CAM
+CA2|Dr. Abraham Erskine|Película|CAM
+CA3|Dum Dum Dugan|Película|CAM
+CA4|Bucky Barnes|Película|CAM
+CA5|Captain America|Película|CAM
+CA6|Gabe Jones|Película|CAM
+CA7|Captain America|Película|CAM
+CA8|Red Skull|Película|CAM
+CA9|Howard Stark|Película|CAM
+CA10|Johann Schmidt|Película|CAM
+CA11|Bucky Barnes|Película|CAM
+CA12|Red Skull|Película|CAM
+CA13|Peggy Carter|Película|CAM
+CA14|Howard Stark|Película|CAM
+CA15|Captain America|Película|CAM
+T|Thor (sin número)|Película|THM
+T1|Frigga|Película|THM
+T2|Loki|Película|THM
+T3|Heimdall|Película|THM
+T4|Sif|Película|THM
+T5|Thor|Película|THM
+T6|Hogun|Película|THM
+T7|Jane Foster|Película|THM
+T8|Volstagg|Película|THM
+T9|Heimdall|Película|THM
+T10|Odin|Película|THM
+T11|Hogun|Película|THM
+T12|Thor|Película|THM
+T13|Volstagg|Película|THM
+T14|Thor|Película|THM
+T15|Loki|Película|THM
 LE1|Human Torch|Héroe|LE
 LE2|Captain America|Héroe|LE
 LE3|Thor|Héroe|LE
