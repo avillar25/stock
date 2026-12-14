@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.11.3
+- Cromos y libros: botón «🛒 Buscar para comprar» en cada colección. Escribe el nº (p. ej. 3) o el nombre y abre la búsqueda de esa carta o tomo en Wallapop, Vinted, todocoleccion, eBay (solo vendedores de España, sin aduanas) y Milanuncios.
+
 ## v1.11.2
 - Marvel Hero Attax Serie 1: añadidas las 32 cartas de las películas (Capitán América CA1–CA15 y Thor T1–T15, más las dos sin número «CA» y «T»).
 

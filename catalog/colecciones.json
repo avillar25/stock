@@ -35,7 +35,8 @@
     "cover": "covers/adrenalyn-liga-2011-12.jpg",
     "extra": [
       "EE"
-    ]
+    ],
+    "search": "Adrenalyn 2011 2012"
   },
   {
     "id": "adrenalyn-euro-2012",
@@ -64,7 +65,8 @@
     "cover": "covers/adrenalyn-euro-2012.jpg",
     "extra": [
       "LE"
-    ]
+    ],
+    "search": "Adrenalyn Euro 2012"
   },
   {
     "id": "marvel-hero-attax-1",
@@ -91,7 +93,8 @@
     "extra": [
       "LE"
     ],
-    "note": "200 cartas numeradas (1–16 Rainbow Foil, 17–40 Mirror Foil, 41–118 héroes, 119–188 villanos, 189–200 armas), 32 de las películas (Capitán América: CA y CA1–CA15; Thor: T y T1–T15) y 5 Limited Edition aparte (LE1–LE5)."
+    "note": "200 cartas numeradas (1–16 Rainbow Foil, 17–40 Mirror Foil, 41–118 héroes, 119–188 villanos, 189–200 armas), 32 de las películas (Capitán América: CA y CA1–CA15; Thor: T y T1–T15) y 5 Limited Edition aparte (LE1–LE5).",
+    "search": "Hero Attax Marvel"
   },
   {
     "id": "libros-db-legend",
@@ -108,7 +111,8 @@
     ],
     "cover": "covers/libros-db-legend.jpg",
     "note": "Edición limitada del 40 aniversario: 18 tomos en 3 estuches de 6 (nov. 2024 – dic. 2025). Colección cerrada.",
-    "group": "team"
+    "group": "team",
+    "search": "Dragon Ball Legend Planeta"
   },
   {
     "id": "libros-db-super",
@@ -124,7 +128,8 @@
       "#ffcc00"
     ],
     "cover": "covers/libros-db-super.jpg",
-    "note": "Serie abierta: 24 tomos publicados (el 24 salió el 1/4/2026). Cuando salga uno nuevo, pídemelo y lo añado."
+    "note": "Serie abierta: 24 tomos publicados (el 24 salió el 1/4/2026). Cuando salga uno nuevo, pídemelo y lo añado.",
+    "search": "Dragon Ball Super Planeta"
   },
   {
     "id": "libros-conan-ne",
@@ -140,6 +145,7 @@
       "#fff"
     ],
     "cover": "covers/libros-conan-ne.jpg",
-    "note": "La de la tapa marrón. Serie abierta: 53 tomos publicados (el 53 salió el 16/9/2026). Cuando salga uno nuevo, pídemelo y lo añado."
+    "note": "La de la tapa marrón. Serie abierta: 53 tomos publicados (el 53 salió el 16/9/2026). Cuando salga uno nuevo, pídemelo y lo añado.",
+    "search": "Detective Conan nueva edición"
   }
 ]

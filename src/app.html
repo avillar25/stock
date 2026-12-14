@@ -929,7 +929,7 @@ function renderCol(c) {
         ${B && (c.author || c.publisher) ? `<div class="small muted">${esc([c.author, c.publisher].filter(Boolean).join(' · '))}</div>` : ''}
         ${s.xt ? `<div class="small" style="margin-top:2px">⭐ Especiales (no cuentan para el %): <b>${s.xh}</b> de ${s.xt} · <b>${s.xpct}%</b> · faltan <b>${s.xmiss}</b></div>` : ''}
         <div class="small muted" style="margin-top:4px">🕓 ${B ? 'Último tomo añadido' : 'Última revisión'}: ${lastAdded(c) ? fts(lastAdded(c)) : B ? 'todavía ninguno' : 'todavía sin cromos'}</div>
-        <div class="row" style="margin-top:8px"><button class="btn sm" id="copyMiss">${B ? '📋 Los que me faltan' : '🔁 Faltas y repetidas'}</button><button class="btn sm ghost" id="colMenu">⋯ Más</button></div></div></div>
+        <div class="row" style="margin-top:8px"><button class="btn sm" id="copyMiss">${B ? '📋 Los que me faltan' : '🔁 Faltas y repetidas'}</button><button class="btn sm" id="buyMiss">🛒 Buscar para comprar</button><button class="btn sm ghost" id="colMenu">⋯ Más</button></div></div></div>
     <div class="tools" style="margin-top:0">
       <div class="chips">${(B ? [['all', 'Todos', s.all], ['miss', 'Me faltan', s.miss], ['have', 'Los tengo', s.allHave]] : [['all', 'Todas', s.all], ['miss', 'Me faltan', s.miss + s.xmiss], ['have', 'Las tengo', s.allHave], ['rep', 'Repetidas', s.rep]]).map(([k, l, n]) => `<button class="chip ${ui.cf === k ? 'on' : ''}" data-f="${k}">${l} · ${n}</button>`).join('')}</div>
     </div>
@@ -963,8 +963,38 @@ function renderCol(c) {
   });
   $('#qn').onkeydown = e => { if (e.key === 'Enter') $('[data-qm="have"]').click(); };
   $('#copyMiss').onclick = () => tradeList([c], B);
+  $('#buyMiss').onclick = () => buyScreen(c);
   $('#colMenu').onclick = () => colMenu(c);
 }
+/* ---- Buscar dónde comprar lo que falta (tiendas de segunda mano, sin aduanas) ---- */
+const SHOPS = [
+  ['Wallapop', q => `https://es.wallapop.com/app/search?keywords=${encodeURIComponent(q)}`],
+  ['Vinted', q => `https://www.vinted.es/catalog?search_text=${encodeURIComponent(q)}`],
+  ['todocoleccion', q => `https://www.todocoleccion.net/buscador?bu=${encodeURIComponent(q)}`],
+  ['eBay España', q => `https://www.ebay.es/sch/i.html?_nkw=${encodeURIComponent(q)}&LH_PrefLoc=1`],
+  ['Milanuncios', q => `https://www.milanuncios.com/anuncios/?s=${encodeURIComponent(q)}`],
+];
+function buyScreen(c) {
+  const mm = marks(c.id), B = isBook(c), base = c.search || c.name;
+  const miss = c.cards.filter(cd => !(mm[cd[0]] > 0));
+  const qOf = cd => B ? `${base} ${cd[0]}` : `${base} ${cd[0]} ${String(cd[1] || '').replace(/\s*\(.*\)$/, '')}`.trim();
+  modal(`<h3>🛒 Buscar ${B ? 'tomos' : 'cartas'} que me faltan</h3>
+    <p class="muted small" style="margin-top:-6px">Abre la búsqueda en tiendas de segunda mano de España (sin aduanas). En eBay solo salen vendedores de España.</p>
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px"><span class="small">Toda la colección:</span>${SHOPS.map(([n, u]) => `<a class="btn sm" href="${u(base)}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>
+    <input class="in search" id="bq" placeholder="Busca el nº o el nombre (p. ej. 3 o Hulk)…">
+    <div id="bl" style="max-height:55vh;overflow:auto;margin-top:8px"></div>
+    <div class="acts"><button class="btn pri" data-x>Cerrar</button></div>`, (m, close) => {
+    const draw = () => {
+      const q = norm(m.querySelector('#bq').value.trim());
+      const ex = q && c.cards.filter(cd => norm(cd[0]) === q), l = (ex && ex.length ? ex.filter(cd => !(mm[cd[0]] > 0)) : miss.filter(cd => !q || norm(cd.join(' ')).includes(q))).slice(0, 80);
+      m.querySelector('#bl').innerHTML = l.map(cd => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="small"><b>${esc(cd[0])}</b> ${esc(cd[1] || '')} <span class="muted">${esc(B ? cd[2] || '' : typeLabel(c, cd[3]))}</span></div><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:4px">${SHOPS.map(([n, u]) => `<a class="btn sm ghost" href="${u(qOf(cd))}" target="_blank" rel="noopener">${n}</a>`).join('')}</div></div>`).join('') || `<p class="muted">${miss.length ? 'Ninguna que te falte con ese nº o nombre.' : '¡No te falta ninguna!'}</p>`;
+    };
+    m.querySelector('#bq').oninput = draw;
+    m.querySelector('[data-x]').onclick = close;
+    draw();
+  });
+}
+
 /* ---- Lista para cambiar: faltas y repetidas, para copiar, compartir o imprimir ---- */
 function numRanges(a) {   // 1,2,3,7,LE1,LE2 → «1-3, 7, LE1-LE2»
   const out = []; let st = null, pv = null, pp = null;
