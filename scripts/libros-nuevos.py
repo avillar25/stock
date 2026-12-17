@@ -15,17 +15,20 @@ def match(title, text):
     t = norm(text)
     return all(re.search(r'\b' + w + r'\b', t) for w in words) and re.search(r'\bn[o.]?\s*' + n + r'\b', t)
 
-def exists(title):
+def exists(title, urls):
     found = []
-    j = get('https://www.googleapis.com/books/v1/volumes?maxResults=20&q=' + urllib.parse.quote(title))
-    try:
-        for it in json.loads(j or '{}').get('items', []):
-            v = it['volumeInfo']
-            if match(title, v.get('title', '') + ' ' + v.get('subtitle', '')): found.append(('Google Books', v.get('title'), v.get('publishedDate', '')))
-    except Exception as e: print('  · json', e)
-    h = re.sub(r'<[^>]+>', ' ', get('https://www.planetadelibros.com/buscador?q=' + urllib.parse.quote(title)))
-    for m in re.finditer(r'[^<>\n]{0,80}n\s*º\s*\d+[^<>\n]{0,40}', h):
-        if match(title, m.group(0)): found.append(('Planeta de Libros', m.group(0).strip()[:80], '')); break
+    for u in urls:   # páginas de la serie en librerías / la editorial
+        h = re.sub(r'<[^>]+>', ' \n ', get(u))
+        for m in re.finditer(r'[^\n]{0,90}n\s*[ºo.]\s*0*\d+[^\n]{0,30}', h):
+            seg = re.sub(r'n\s*[ºo.]\s*0*(\d+)', r'nº \1', m.group(0))
+            if match(title, seg): found.append((u.split('/')[2], seg.strip()[:80])); break
+    if not found:   # y como último recurso Google Books
+        j = get('https://www.googleapis.com/books/v1/volumes?maxResults=20&q=' + urllib.parse.quote(title))
+        try:
+            for it in json.loads(j or '{}').get('items', []):
+                v = it['volumeInfo']
+                if match(title, v.get('title', '') + ' ' + v.get('subtitle', '')): found.append(('Google Books', v.get('title'))); break
+        except Exception as e: print('  · json', e)
     return found
 
 p = 'catalog/colecciones.json'; cols = json.load(open(p)); changed = []
@@ -35,8 +38,11 @@ for c in cols:
     path = os.path.join('catalog', 'cromos', c['file']); lines = [l for l in open(path).read().splitlines() if l.strip()]
     n = len(lines) + 1
     print(c['name'], '→ busco el', n)
+    w = c['watch'] if isinstance(c['watch'], dict) else {'title': c['watch'], 'urls': []}
+    # comprobación: el último tomo que ya tenemos tiene que aparecer (si no, la fuente no sirve)
+    print('  control nº', n - 1, '→', exists(w['title'].format(n=n - 1), w['urls']) or 'NO ENCONTRADO')
     while n <= len(lines) + 3:
-        f = exists(c['watch'].format(n=n))
+        f = exists(w['title'].format(n=n), w['urls'])
         if not f: break
         print('  ✓ encontrado', n, f)
         lines.append(f'{n}|Tomo {n}||'); c.setdefault('nuevos', {})[str(n)] = today

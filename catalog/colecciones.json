@@ -130,7 +130,12 @@
     "cover": "covers/libros-db-super.jpg",
     "note": "Serie abierta: 24 tomos publicados (el 24 salió el 1/4/2026). Cuando salga uno nuevo, pídemelo y lo añado.",
     "search": "Dragon Ball Super Planeta",
-    "watch": "Dragon Ball Super nº {n}"
+    "watch": {
+      "title": "Dragon Ball Super nº {n}",
+      "urls": [
+        "https://www.casadellibro.com/serie-saga/dragon-ball-super/9215"
+      ]
+    }
   },
   {
     "id": "libros-conan-ne",
@@ -148,6 +153,12 @@
     "cover": "covers/libros-conan-ne.jpg",
     "note": "La de la tapa marrón. Serie abierta: 53 tomos publicados (el 53 salió el 16/9/2026). Cuando salga uno nuevo, pídemelo y lo añado.",
     "search": "Detective Conan nueva edición",
-    "watch": "Detective Conan (Nueva Edición) nº {n}"
+    "watch": {
+      "title": "Detective Conan (Nueva Edición) nº {n}",
+      "urls": [
+        "https://www.casadellibro.com/serie-saga/detective-conan-nueva-edicion/8742",
+        "https://www.planetadelibros.com/autor/gosho-aoyama/000026926"
+      ]
+    }
   }
 ]
