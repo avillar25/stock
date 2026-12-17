@@ -763,6 +763,19 @@ async function importPdfDbz() {
   document.querySelectorAll('.toast').forEach(t => t.remove());
   // Sin precios (p. ej. una lista de deseos): cada línea que parezca un producto de Dragon Ball es una fila
   let src = r.rows, noPrice = false;
+  // Lista con viñetas (p. ej. un Word con apartados «Figuras Dragon Ball Z» / «Saga Cell»): cada «• …» es una figura
+  const raw = r.raw || [], bul = raw.filter(l => /^[•●▪◦]\s*\S/.test(l) && !/https?:|www\./i.test(l));
+  if (bul.length >= 3 && bul.length > src.length) {
+    noPrice = !src.length; let cat = '', saga = '', toc = true; src = [];
+    for (const l of raw) {
+      if (/\d+$/.test(l) && toc) continue;   // índice («Saga Cell8»)
+      if (/^webs? de compra/i.test(l)) break;
+      if (/^[•●▪◦]/.test(l)) { toc = false; if (/https?:|www\./i.test(l)) continue; src.push({ name: l.replace(/^[•●▪◦]\s*/, '').trim(), price: '', listed: '', qty: '1', date: '', ctx: [cat, saga].filter(Boolean).join(' · ') }); continue; }
+      if (/\d+$/.test(l) && toc) continue;   // índice («Saga Cell8»)
+      if (/^figuras\s/i.test(l) || /^(gashapon|mini ?figuras)/i.test(l)) { cat = l.replace(/^figuras\s+/i, ''); saga = ''; }
+      else if (/^saga\s/i.test(l)) saga = l;
+    }
+  }
   if (!src.length) {
     noPrice = true; const seen = new Set();
     src = (r.raw || []).map(l => l.split(' ¦ ').map(x => x.trim())).flat()
@@ -772,7 +785,7 @@ async function importPdfDbz() {
     if (!src.length) src = (r.raw || []).map(l => l.split(' ¦ ').pop().trim()).filter(l => l.length >= 8 && l.length <= 140 && /[a-záéíóúñ]{3}/i.test(l) && !/https?:|www\./i.test(l)).filter(l => { const k = norm(l); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 150).map(name => ({ name, price: '', listed: '', qty: '1', date: '' }));
   }
   const wishy = noPrice || /deseos|wish|favorit|quiero/i.test(f.name + ' ' + (r.raw || []).slice(0, 10).join(' '));
-  const rows = src.map(x => { const ud = UDM_RE.test(x.name), mt = udmMatches(x.name); return { ...x, on: DBZ_RE.test(x.name), mt, pick: ud && mt.length ? 'u:' + mt[0].id : ud ? 'new-udm' : 'new-figura' }; });
+  const rows = src.map(x => { const ud = UDM_RE.test(x.name), mt = udmMatches(x.name); return { ...x, on: x.ctx !== undefined || DBZ_RE.test(x.name), mt, pick: ud && mt.length ? 'u:' + mt[0].id : ud ? 'new-udm' : 'new-figura' }; });
   if (!rows.length) {
     modal(`<h3>No he encontrado productos</h3><p class="muted">En «${esc(f.name)}» no veo líneas con precio que pueda reconocer${r.lines ? '' : ' (el PDF no tiene texto: parece una imagen escaneada)'}. Puedes añadirlas a mano con ＋ o pasármelo y lo cargo yo.</p><div class="acts"><button class="btn pri" data-x>Vale</button></div>`, (m, close) => m.querySelector('[data-x]').onclick = close);
     return;
@@ -811,6 +824,9 @@ async function importPdfDbz() {
           if (!o.date) delete o.date; if (!o.price) delete o.price;
           if (store) o.store = store; if (order) o.order = order;
           if (st === 'want') { delete o.date; delete o.order; }
+          if (it.ctx) o.notes = 'De «' + f.name.replace(/\.pdf$/i, '') + '»' + (it.ctx ? ' · ' + it.ctx : '');
+          const ln = (/match ?makers|\svs\s/i.test(name) && 'Match Makers') || (/ichiban ?kuji/i.test(name) && 'Ichiban Kuji') || (/ichibansho/i.test(name) && 'Ichibansho') || (/gx ?materia/i.test(name) && 'G×materia') || (/solid edge/i.test(name) && 'Solid Edge Works') || (/history box/i.test(name) && 'History Box') || (/clearise/i.test(name) && 'Clearise') || (/gashapon/i.test(name) && 'Gashapon') || '';
+          if (ln && !pick.startsWith('u:')) o.line = ln;
           if (pick.startsWith('u:')) {
             const id = pick.slice(2), cur = Store.val('dbz', id) || {};
             out[id] = st === 'want' ? { ...cur, ...(o.price ? { price: o.price } : {}), status: cur.status === 'have' ? 'have' : 'want', wish: cur.wish || 'si', kind: 'udm' } : { ...cur, ...o, status: 'have', kind: 'udm', qty: cur.qty || '1', conf: cur.conf === 'fisico' ? 'fisico' : 'pedido' }; linked++;

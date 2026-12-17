@@ -1,5 +1,8 @@
 # Cambios
 
+## v1.12.1
+- Dragon Ball · Desde PDF: lee listas con viñetas por apartados (p. ej. «Figuras Dragon Ball Z → Saga Cell → • Trunks BWFC»): cada viñeta es una figura, se guarda el apartado en las notas, se ignora el índice y las webs de compra, y se pone la línea (Match Makers, Ichiban Kuji, GXmateria…).
+
 ## v1.12.0
 - Libros: cada lunes se busca sola si ha salido (o se ha anunciado) un tomo nuevo de Dragon Ball Super y Detective Conan; si lo hay, se añade a la colección y sale marcado con 🆕.
 - La app del móvil coge las colecciones y los tomos nuevos de la web, sin tener que reinstalar.
