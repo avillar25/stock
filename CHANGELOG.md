@@ -1,5 +1,10 @@
 # Cambios
 
+## v1.12.0
+- Libros: cada lunes se busca sola si ha salido (o se ha anunciado) un tomo nuevo de Dragon Ball Super y Detective Conan; si lo hay, se añade a la colección y sale marcado con 🆕.
+- La app del móvil coge las colecciones y los tomos nuevos de la web, sin tener que reinstalar.
+- Dragon Ball · Desde PDF: ahora lee también PDF sin precios (p. ej. una lista de deseos) y puedes elegir si se añaden como «Lo tengo» o «Lo quiero».
+
 ## v1.11.3
 - Cromos y libros: botón «🛒 Buscar para comprar» en cada colección. Escribe el nº (p. ej. 3) o el nombre y abre la búsqueda de esa carta o tomo en Wallapop, Vinted, todocoleccion, eBay (solo vendedores de España, sin aduanas) y Milanuncios.
 

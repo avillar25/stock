@@ -761,14 +761,26 @@ async function importPdfDbz() {
   toast('Leyendo el PDF…');
   let r; try { r = await StockPDF.parseRows(f); } catch (e) { toast('No se pudo leer el PDF: ' + e.message); return; }
   document.querySelectorAll('.toast').forEach(t => t.remove());
-  const rows = r.rows.map(x => { const ud = UDM_RE.test(x.name), mt = udmMatches(x.name); return { ...x, on: DBZ_RE.test(x.name), mt, pick: ud && mt.length ? 'u:' + mt[0].id : ud ? 'new-udm' : 'new-figura' }; });
+  // Sin precios (p. ej. una lista de deseos): cada línea que parezca un producto de Dragon Ball es una fila
+  let src = r.rows, noPrice = false;
+  if (!src.length) {
+    noPrice = true; const seen = new Set();
+    src = (r.raw || []).map(l => l.split(' ¦ ').map(x => x.trim())).flat()
+      .filter(l => l.length >= 6 && l.length <= 140 && DBZ_RE.test(l) && !/https?:|www\.|^\d+\/\d+$|lista de deseos|wishlist|favoritos|resultados|p[aá]gina/i.test(l))
+      .filter(l => { const k = norm(l); if (seen.has(k)) return false; seen.add(k); return true; })
+      .map(name => ({ name, price: '', listed: '', qty: '1', date: '' }));
+    if (!src.length) src = (r.raw || []).map(l => l.split(' ¦ ').pop().trim()).filter(l => l.length >= 8 && l.length <= 140 && /[a-záéíóúñ]{3}/i.test(l) && !/https?:|www\./i.test(l)).filter(l => { const k = norm(l); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 150).map(name => ({ name, price: '', listed: '', qty: '1', date: '' }));
+  }
+  const wishy = noPrice || /deseos|wish|favorit|quiero/i.test(f.name + ' ' + (r.raw || []).slice(0, 10).join(' '));
+  const rows = src.map(x => { const ud = UDM_RE.test(x.name), mt = udmMatches(x.name); return { ...x, on: DBZ_RE.test(x.name), mt, pick: ud && mt.length ? 'u:' + mt[0].id : ud ? 'new-udm' : 'new-figura' }; });
   if (!rows.length) {
     modal(`<h3>No he encontrado productos</h3><p class="muted">En «${esc(f.name)}» no veo líneas con precio que pueda reconocer${r.lines ? '' : ' (el PDF no tiene texto: parece una imagen escaneada)'}. Puedes añadirlas a mano con ＋ o pasármelo y lo cargo yo.</p><div class="acts"><button class="btn pri" data-x>Vale</button></div>`, (m, close) => m.querySelector('[data-x]').onclick = close);
     return;
   }
   const lbl = i => `${i.status === 'have' ? '✅' : '⬜'} ${esc(i.line || 'UDM')} · ${esc(i.name || '')}`;
   modal(`<h3>📄 ${esc(f.name)}</h3>
-    <p class="muted small" style="margin-top:-6px">He marcado lo que parece Dragon Ball. Los precios en ¥/$ se pasan a € con el cambio del día de la compra. Si eliges un UDM de tu lista, se marca como «lo tengo · confirmado por pedido».</p>
+    <p class="muted small" style="margin-top:-6px">He marcado lo que parece Dragon Ball.${noPrice ? ' Este PDF no trae precios: se añaden sin precio.' : ' Los precios en ¥/$ se pasan a € con el cambio del día de la compra.'}</p>
+    <div class="seg" id="pSt" style="margin-bottom:10px"><button type="button" data-st="have" class="${wishy ? '' : 'on'}">✅ Lo tengo (compra)</button><button type="button" data-st="want" class="${wishy ? 'on' : ''}">⭐ Lo quiero</button></div>
     <div class="frm" style="margin-bottom:10px">
       <label>Tienda<input class="in" id="pStore" value="${esc(r.store)}"></label>
       <label>Nº de pedido<input class="in" id="pOrder" value="${esc(r.order)}"></label>
@@ -783,6 +795,8 @@ async function importPdfDbz() {
       </div>`).join('')}</div>
     <div class="acts"><button class="btn ghost" data-a="x">Cancelar</button><button class="btn pri" data-a="ok">Añadir</button></div>`,
   (m, close) => {
+    let st = wishy ? 'want' : 'have';
+    m.querySelectorAll('#pSt [data-st]').forEach(b => b.onclick = () => { st = b.dataset.st; m.querySelectorAll('#pSt [data-st]').forEach(x => x.classList.toggle('on', x === b)); });
     rows.forEach((it, i) => { const sel = m.querySelector(`[data-k="${i}"]`); if (!it.pick.startsWith('u:')) sel.value = it.pick; });
     m.querySelector('[data-a="x"]').onclick = close;
     m.querySelector('[data-a="ok"]').onclick = async () => {
@@ -796,20 +810,21 @@ async function importPdfDbz() {
           if (o.price && await fixCurrency(o)) fx++;
           if (!o.date) delete o.date; if (!o.price) delete o.price;
           if (store) o.store = store; if (order) o.order = order;
+          if (st === 'want') { delete o.date; delete o.order; }
           if (pick.startsWith('u:')) {
             const id = pick.slice(2), cur = Store.val('dbz', id) || {};
-            out[id] = { ...cur, ...o, status: 'have', kind: 'udm', qty: cur.qty || '1', conf: cur.conf === 'fisico' ? 'fisico' : 'pedido' }; linked++;
+            out[id] = st === 'want' ? { ...cur, ...(o.price ? { price: o.price } : {}), status: cur.status === 'have' ? 'have' : 'want', wish: cur.wish || 'si', kind: 'udm' } : { ...cur, ...o, status: 'have', kind: 'udm', qty: cur.qty || '1', conf: cur.conf === 'fisico' ? 'fisico' : 'pedido' }; linked++;
           } else {
             const kind = pick === 'new-udm' ? 'udm' : 'figura';
-            out[uid()] = { ...o, status: 'have', kind, name: name || 'Figura', qty: it.qty || '1', added: now - n, ...(kind === 'udm' ? { conf: 'pedido' } : {}) };
+            out[uid()] = { ...o, status: st, kind, name: name || 'Figura', qty: it.qty || '1', added: now - n, ...(kind === 'udm' && st === 'have' ? { conf: 'pedido' } : {}) };
           }
           n++;
         }
       } catch (e) { toast(e.message + '. Pon los precios en €.'); return; }
       if (!n) { toast('No has marcado ninguno'); return; }
       Store.setMany('dbz', out);
-      let w = 0; for (const [id, o] of Object.entries(out)) w += dropFromWishlist('dbz', id, o);
-      ui.sub.dbz = 'have'; close();
+      let w = 0; if (st === 'have') for (const [id, o] of Object.entries(out)) w += dropFromWishlist('dbz', id, o);
+      ui.sub.dbz = st; close();
       toast(`${n} añadido${n > 1 ? 's' : ''}` + (linked ? ` · ${linked} UDM marcado${linked > 1 ? 's' : ''} de tu lista` : '') + (fx ? ` · ${fx} precio${fx > 1 ? 's' : ''} convertido${fx > 1 ? 's' : ''} a €` : '') + (w ? ` · ${w} quitado${w > 1 ? 's' : ''} de deseos` : ''));
     };
   });
@@ -836,7 +851,7 @@ async function bookLookup(isbn) {
 
 /* =================== Cromos =================== */
 function posterInner(c, big) {
-  const cover = Store.val('cover-' + c.id, 'd') || c.cover;
+  const cover = Store.val('cover-' + c.id, 'd') || (c.cover && Store.inApp ? 'https://avillar25.github.io/stock/' + c.cover : c.cover);
   const s = colStats(c), col = c.colors || ['#2b3445', '#4c5a75', '#e5a00d'];
   const inner = cover ? `<img src="${cover}" alt="">`
     : `<div class="gen" style="background:linear-gradient(155deg,${col[0]},${col[1]});color:#fff">
@@ -868,7 +883,7 @@ function renderBookCols() {
   $('#view').innerHTML = `
     <div class="chips" style="margin-bottom:10px">${bookChips()}</div>
     <div class="stats"><div class="stat"><b>${tot.h}</b><span>de ${tot.t} tomos</span></div><div class="stat"><b>${tot.t - tot.h}</b><span>me faltan</span></div><div class="stat"><b>${cols.length}</b><span>colecciones</span></div></div>
-    <div class="posters">${cols.map(c => { const s = colStats(c); return `<button class="poster" data-c="${esc(c.id)}">${posterInner(c)}<div class="pname">${esc(c.name)}</div><div class="psub">${s.have}/${s.total} tomos · ${s.pct}%</div>${lastAdded(c) ? `<div class="psub">🕓 ${fts(lastAdded(c))}</div>` : ''}</button>`; }).join('')}
+    <div class="posters">${cols.map(c => { const s = colStats(c); return `<button class="poster" data-c="${esc(c.id)}">${posterInner(c)}<div class="pname">${esc(c.name)}</div><div class="psub">${s.have}/${s.total} tomos · ${s.pct}%</div>${c.nuevos && Object.keys(c.nuevos).length ? `<div class="psub" style="color:var(--acc)">🆕 Nuevo: nº ${Object.keys(c.nuevos).join(', ')}</div>` : ''}${lastAdded(c) ? `<div class="psub">🕓 ${fts(lastAdded(c))}</div>` : ''}</button>`; }).join('')}
       <button class="poster" id="newcol"><div class="addposter">＋<br>Nueva colección</div></button></div>`;
   bindBookChips();
   $('#view').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { ui.col = b.dataset.c; ui.cf = 'all'; ui.cq = ''; ui.cg = 'none'; render(); scrollTo(0, 0); });
@@ -877,7 +892,7 @@ function renderBookCols() {
 const typeLabel = (c, t) => (c.types && c.types[t || '']) || t || 'Básica';
 function tileHtml(c, card, n, showRep) {
   const [no, name, team, t] = card;
-  if (isBook(c)) return `<div class="ct ${n > 0 ? 'own' : ''}" data-no="${esc(no)}" role="button" tabindex="0"><span class="no">${esc(no)}</span><span class="cn"><b>${esc(name)}</b><span>${esc(team || '')}</span></span></div>`;
+  if (isBook(c)) return `<div class="ct ${n > 0 ? 'own' : ''}" data-no="${esc(no)}" role="button" tabindex="0"><span class="no">${esc(no)}</span><span class="cn"><b>${esc(name)}${c.nuevos && c.nuevos[no] ? ' 🆕' : ''}</b><span>${esc(team || (c.nuevos && c.nuevos[no] ? 'Nuevo · ' + fdate(c.nuevos[no]) : ''))}</span></span></div>`;
   return `<div class="ct ${n > 0 ? 'own' : ''}" data-no="${esc(no)}" role="button" tabindex="0">
     <span class="no">${esc(no)}</span>
     <span class="cn"><b>${esc(name)}${t ? `<span class="ty">${esc(typeLabel(c, t))}</span>` : ''}</b><span>${esc(team || '')}</span></span>
@@ -1317,7 +1332,8 @@ $('#btnSettings').onclick = () => {
 };
 
 /* =================== Arranque =================== */
-fetch('colecciones.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => []).then(c => { COLS_BASE = c; return window.StoreReady; }).then(() => {
+// En la APK se pide primero el catálogo de la web, para tener los tomos y colecciones nuevos sin reinstalar
+(Store.inApp ? fetch('https://avillar25.github.io/stock/colecciones.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => fetch('colecciones.json').then(r => r.json())) : fetch('colecciones.json', { cache: 'no-cache' }).then(r => r.json())).catch(() => []).then(c => { COLS_BASE = c; return window.StoreReady; }).then(() => {
   // Cambio de nombre: la 2ª hoja del Excel es Dragon Ball Daima (conserva todo lo demás)
   const ren = Object.entries(Store.get('dbz')).filter(([, v]) => v && v.serie === 'UDM Burst (2ª hoja)');
   if (ren.length) Store.setMany('dbz', Object.fromEntries(ren.map(([k, v]) => [k, { ...v, serie: 'Dragon Ball Daima', line: String(v.line).replace('UDM Burst (2ª hoja)', 'Dragon Ball Daima') }])));
