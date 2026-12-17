@@ -64,6 +64,7 @@ main{max-width:1200px;margin:0 auto;padding:14px 14px calc(90px + env(safe-area-
 .lbl svg{width:18mm;height:18mm;flex:none}.sz-s .lbl svg{width:13mm;height:13mm}.sz-l .lbl svg{width:26mm;height:26mm}.sz-s .lbl{font-size:7pt}
 .lbl div{display:grid;min-width:0}.lbl b{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.lbl span{color:#444;font-size:.85em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 @media print{body.lbl-open>*:not(#labels){display:none!important}html,body.lbl-open{background:#fff!important}.sheetwrap{overflow:visible;margin:0}#labels{position:static;padding:0;background:#fff}#labels .lbl-ui{display:none}.sheet{margin:0;max-width:none;padding:0;border-radius:0}@page{margin:8mm}}
+.sgh{margin:18px 2px 8px;font-size:15px;display:flex;gap:8px;align-items:center}.sgh span{font-size:12px;font-weight:600;background:var(--line);border-radius:10px;padding:1px 8px}
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:4px 0 6px}.kpis>div{background:var(--card,rgba(255,255,255,.05));border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:2px}.kpis b{font-size:20px}.kpis span{font-size:12px;color:var(--mute,#9aa)}
 .md h4{margin:16px 0 6px;font-size:14px}.sbar{display:grid;grid-template-columns:minmax(80px,34%) 1fr auto;gap:8px;align-items:center;font-size:13px;margin:3px 0}.sl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sb{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.sb i{display:block;height:100%;background:var(--acc);border-radius:4px}.sv{white-space:nowrap;font-weight:600}.sv small{font-weight:400;color:var(--mute,#9aa)}
 .ok-tx{color:#7ee2a8}.bad-tx{color:#ff9aa2}
@@ -281,7 +282,7 @@ const SECTIONS = {
   dbz: {
     label: 'Dragon Ball', icon: 'icons/dbz.svg', unit: ['figura', 'figuras'],
     fields: [
-      ['name', 'Figura / personaje', 'text', 'w'], ['line', 'Línea / serie', 'text', '', null, 'S.H.Figuarts, Ichiban Kuji…'], ['brand', 'Marca', 'text', '', null, 'Bandai, Banpresto…'],
+      ['name', 'Figura / personaje', 'text', 'w'], ['saga', 'Saga', 'text', 'w', null, 'p. ej. Dragon Ball Z · Saga Cell'], ['line', 'Línea / serie', 'text', '', null, 'S.H.Figuarts, Ichiban Kuji…'], ['brand', 'Marca', 'text', '', null, 'Bandai, Banpresto…'],
       ['size', 'Altura (cm)', 'text', ''], ['price', 'Precio (€)', 'text', '', null, 'p. ej. 29,99 · 4600 ¥ · 30 $'], ['qty', 'Unidades', 'number', '', 'have'],
       ['date', 'Fecha de compra', 'date', '', 'have'], ['store', 'Tienda', 'text', '', 'have'], ['order', 'Nº de pedido / factura', 'text', '', 'have'], ['gift', '🎁 Me vino de regalo (0 €)', 'checkbox', 'w', 'have'], ['loc', '📍 Ubicación (dónde lo tienes)', 'text', 'w', 'have', 'p. ej. Estantería salón, caja 3'],
       ['url', 'Enlace', 'url', 'w'], ['img', 'Foto (URL)', 'url', 'w'], ['notes', 'Notas', 'textarea', 'w'],
@@ -312,7 +313,7 @@ const KIND = {
 };
 
 /* =================== Estado =================== */
-const ui = { tab: localStorage.getItem('stock-tab') || 'lego', sub: { lego: 'have', dbz: 'have', libros: 'have' }, q: { lego: '', dbz: '', libros: '' }, sort: { lego: 'recent', dbz: 'recent', libros: 'recent' },
+const ui = { tab: localStorage.getItem('stock-tab') || 'lego', sub: { lego: 'have', dbz: 'have', libros: 'have' }, q: { lego: '', dbz: '', libros: '' }, sort: { lego: 'recent', dbz: localStorage.getItem('stock-sort-dbz') || 'saga', libros: 'recent' },
   kinds: { lego: localStorage.getItem('stock-kind-lego') || localStorage.getItem('stock-lkind') || 'set', dbz: localStorage.getItem('stock-kind-dbz') || 'figura', libros: 'libro' }, bview: localStorage.getItem('stock-bview') || 'cols', cview: 'cols', kind: 'all', col: null, cf: 'all', cg: 'none', cq: '', rq: '' };
 let COLS_BASE = [];
 const colsAll = () => {
@@ -385,13 +386,14 @@ function renderItems(sec) {
   const everything = items(sec), all = everything.filter(i => kindOf(sec, i) === K.k), have = all.filter(i => i.status === 'have'), want = all.filter(i => i.status === 'want');
   let list = st === 'have' ? have : want;
   const q = norm(ui.q[sec]);
-  if (q) list = list.filter(it => norm([it.name, it.num, it.theme, it.line, it.brand, it.store, it.notes, it.loc].join(' ')).includes(q));
-  const so = sec === 'dbz' && K.k === 'udm' && ui.sort[sec] === 'recent' ? 'serie' : ui.sort[sec];
+  if (q) list = list.filter(it => norm([it.name, it.num, it.theme, it.line, it.brand, it.store, it.notes, it.loc, it.saga].join(' ')).includes(q));
+  const so = sec === 'dbz' && K.k === 'udm' && (ui.sort[sec] === 'recent' || ui.sort[sec] === 'saga') ? 'serie' : ui.sort[sec] === 'saga' && !(sec === 'dbz' && K.k === 'figura') ? 'recent' : ui.sort[sec];
   list.sort((a, b) => so === 'name' ? natcmp(S.title(a), S.title(b))
     : so === 'price' ? (num(b.price) || 0) - (num(a.price) || 0)
     : so === 'num' ? natcmp(a.num || '', b.num || '')
     : so === 'date' ? String(b.date || '').localeCompare(String(a.date || ''))
     : so === 'serie' ? udmCmp(a, b)
+    : so === 'saga' ? (sagaIdx(a.saga) - sagaIdx(b.saga)) || natcmp(a.saga || '', b.saga || '') || (a.added || 0) - (b.added || 0)
     : (b.added || 0) - (a.added || 0));
   const units = l => l.reduce((a, b) => a + (st === 'have' ? (Number(b.qty) || 1) : 1), 0);
   const money = l => l.reduce((a, b) => a + (b.gift && st === 'have' ? 0 : (num(b.price) || 0)) * (st === 'have' ? (Number(b.qty) || 1) : 1), 0);
@@ -412,11 +414,13 @@ function renderItems(sec) {
       <input class="in search" id="q" placeholder="Buscar ${esc(K.q)}…" value="${esc(ui.q[sec])}">
       ${sec === 'lego' || sec === 'dbz' ? '<button class="btn" id="pdfBtn" title="Leer una factura o pedido en PDF">📄 Desde PDF</button>' : ''}
       <select class="in" id="sort">
-        ${[['recent', 'Recientes'], ['name', 'Nombre'], ['price', 'Precio'], ...(sec === 'lego' && !isMf ? [['num', 'Nº de set']] : []), ...(K.k === 'udm' ? [['serie', 'Serie y set']] : []), ...(st === 'have' ? [['date', 'Fecha de compra']] : [])].map(([v, l]) => `<option value="${v}" ${so === v ? 'selected' : ''}>${l}</option>`).join('')}
+        ${[['recent', 'Recientes'], ['name', 'Nombre'], ['price', 'Precio'], ...(sec === 'lego' && !isMf ? [['num', 'Nº de set']] : []), ...(K.k === 'udm' ? [['serie', 'Serie y set']] : []), ...(sec === 'dbz' && K.k === 'figura' ? [['saga', 'Por saga']] : []), ...(st === 'have' ? [['date', 'Fecha de compra']] : [])].map(([v, l]) => `<option value="${v}" ${so === v ? 'selected' : ''}>${l}</option>`).join('')}
       </select>
     </div>
     <div class="stats">${stats.map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
-    ${list.length ? `<div class="grid">${list.map(it => itemCard(sec, it)).join('')}</div>`
+    ${list.length && so === 'saga' ? (() => { const g = []; for (const it of list) { const k = it.saga || 'Sin saga'; const last = g[g.length - 1]; if (last && last[0] === k) last[1].push(it); else g.push([k, [it]]); }
+        return g.map(([k, l]) => `<h3 class="sgh">${esc(k)} <span>${l.length}</span></h3><div class="grid">${l.map(it => itemCard(sec, it)).join('')}</div>`).join(''); })()
+      : list.length ? `<div class="grid">${list.map(it => itemCard(sec, it)).join('')}</div>`
       : `<div class="empty"><b>${q ? 'Nada coincide con la búsqueda' : st === 'have' ? 'Aún no hay nada aquí' : 'Tu lista de deseos está vacía'}</b>${q ? '' : st === 'have'
         ? 'Pásame las facturas o pedidos y te preparo la importación, o añádelos con el botón ＋.'
         : 'Pásame una captura de tu lista de deseos y la cargo, o añádelos con el botón ＋.'}</div>`}`;
@@ -424,7 +428,7 @@ function renderItems(sec) {
   $('#view').querySelectorAll('[data-lk]').forEach(b => b.onclick = () => { setKind(sec, b.dataset.lk); render(); });
   bindBookChips();
   const qi = $('#q'); qi.oninput = () => { ui.q[sec] = qi.value; const p = qi.selectionStart; renderItems(sec); const n = $('#q'); n.focus(); n.setSelectionRange(p, p); };
-  $('#sort').onchange = e => { ui.sort[sec] = e.target.value; renderItems(sec); };
+  $('#sort').onchange = e => { ui.sort[sec] = e.target.value; if (sec === 'dbz') try { localStorage.setItem('stock-sort-dbz', e.target.value); } catch (er) {} renderItems(sec); };
   const pb = $('#pdfBtn'); if (pb) pb.onclick = () => sec === 'dbz' ? importPdfDbz() : importPdf();
   $('#view').querySelectorAll('[data-id]').forEach(b => b.onclick = () => openItem(sec, b.dataset.id));
 }
@@ -570,6 +574,10 @@ function editItem(sec, id, preset) {
           if (!photo) { const pv = m.querySelector('#pv'); pv.className = 'ph'; pv.innerHTML = `<img src="${SECTIONS.lego.autoImg({ num: r.num })}" onerror="phFail(this,'${SECTIONS.lego.icon}')">`; }
         }, 350);
       });
+    }
+    if (sec === 'dbz') {   // sugerencias de saga: las de la lista + las que ya usas
+      const inp = m.querySelector('#f').elements.saga;
+      if (inp) { const dl = document.createElement('datalist'); dl.id = 'sagasDl'; dl.innerHTML = [...new Set([...SAGAS, ...items('dbz').map(i => i.saga).filter(Boolean)])].map(x => `<option value="${esc(x)}">`).join(''); m.appendChild(dl); inp.setAttribute('list', 'sagasDl'); }
     }
     if (sec === 'libros') {
       let tm, auto = {};
@@ -824,7 +832,7 @@ async function importPdfDbz() {
           if (!o.date) delete o.date; if (!o.price) delete o.price;
           if (store) o.store = store; if (order) o.order = order;
           if (st === 'want') { delete o.date; delete o.order; }
-          if (it.ctx) o.notes = 'De «' + f.name.replace(/\.pdf$/i, '') + '»' + (it.ctx ? ' · ' + it.ctx : '');
+          if (it.ctx !== undefined) { o.notes = 'De «' + f.name.replace(/\.pdf$/i, '') + '»'; if (it.ctx) o.saga = it.ctx; }
           const ln = (/match ?makers|\svs\s/i.test(name) && 'Match Makers') || (/ichiban ?kuji/i.test(name) && 'Ichiban Kuji') || (/ichibansho/i.test(name) && 'Ichibansho') || (/gx ?materia/i.test(name) && 'G×materia') || (/solid edge/i.test(name) && 'Solid Edge Works') || (/history box/i.test(name) && 'History Box') || (/clearise/i.test(name) && 'Clearise') || (/gashapon/i.test(name) && 'Gashapon') || '';
           if (ln && !pick.startsWith('u:')) o.line = ln;
           if (pick.startsWith('u:')) {
@@ -1193,6 +1201,13 @@ let legoCatP = null;
 const legoCat = () => legoCatP || (legoCatP = fetch('lego-sets.json').then(r => r.json()).catch(() => { legoCatP = null; return {}; }));
 async function legoLookup(n) { const k = String(n || '').trim().replace(/-1$/, ''); if (!/^\d{3,7}$/.test(k)) return null; const c = await legoCat(), r = c[k]; return r ? { num: k, name: r[0], year: r[1], theme: r[2], pieces: r[3] } : null; }
 const valueLinks = num => `<a href="https://www.brickeconomy.com/search?query=${encodeURIComponent(num)}" target="_blank" rel="noopener">BrickEconomy</a> · <a href="https://www.bricklink.com/v2/catalog/catalogitem.page?S=${encodeURIComponent(num)}-1#T=P" target="_blank" rel="noopener">BrickLink</a>`;
+
+/* =================== Sagas de Dragon Ball (orden de la historia) =================== */
+const SAGAS = ['Dragon Ball · Saga Bulma', 'Dragon Ball · Saga Pilaf', 'Dragon Ball · Saga 21º Torneo de las Artes Marciales', 'Dragon Ball · Saga Red Ribbon', 'Dragon Ball · Saga Tao Pai Pai', 'Dragon Ball · Saga Baba la vidente', 'Dragon Ball · Saga 22º Torneo de las Artes Marciales', 'Dragon Ball · Saga Piccolo Daimaku', 'Dragon Ball · Saga 23º Torneo de las Artes Marciales',
+  'Dragon Ball Z · Saga Saiyajin', 'Dragon Ball Z · Saga Freezer', 'Dragon Ball Z · Saga Garlic Jr.', 'Dragon Ball Z · Saga Cell', 'Dragon Ball Z · Saga Majin Buu', 'Dragon Ball GT', 'Dragon Ball Daima',
+  'Dragon Ball Super · Saga de la Batalla de los Dioses', 'Dragon Ball Super · Saga Golden Freezer', 'Dragon Ball Super · Saga Universo 6', 'Dragon Ball Super · Saga Black Goku', 'Dragon Ball Super · Saga Torneo del Poder', 'Dragon Ball Super · Saga Moro', 'Dragon Ball Super · Saga Granola', 'Dragon Ball Super · Super Hero',
+  'Dragon Ball Películas · Saga Bardock OVA', 'Dragon Ball Películas · Saga Cooler', 'Dragon Ball Películas · Saga Broly', 'Dragon Ball Películas · Saga Broly Super', 'Dragon Ball Películas', 'Gashapones', 'Mini figuras'];
+const sagaIdx = s => { if (!s) return 999; const n = norm(s), i = SAGAS.findIndex(x => norm(x) === n); if (i >= 0) return i; const j = SAGAS.findIndex(x => n.startsWith(norm(x.split(' · ')[0])) && !x.includes(' · ')); return j >= 0 ? j + 0.5 : 900; };
 
 /* =================== Etiquetas QR =================== */
 const APP_URL = 'https://avillar25.github.io/stock/';

@@ -1,5 +1,9 @@
 # Cambios
 
+## v1.13.0
+- Dragon Ball · Figuras: nuevo campo «Saga» y orden «Por saga» (ahora el predeterminado), con un apartado por saga en orden de la historia: Dragon Ball → Z → GT → Daima → Super → Películas → Gashapones → Mini figuras. Al editar te sugiere las sagas.
+- El PDF de figuras guarda la saga de cada una.
+
 ## v1.12.1
 - Dragon Ball · Desde PDF: lee listas con viñetas por apartados (p. ej. «Figuras Dragon Ball Z → Saga Cell → • Trunks BWFC»): cada viñeta es una figura, se guarda el apartado en las notas, se ignora el índice y las webs de compra, y se pone la línea (Match Makers, Ichiban Kuji, GXmateria…).
 
